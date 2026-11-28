@@ -1,0 +1,97 @@
+/* ==========================================================================
+   BOTÓN DE FAVORITO INTERACTIVO (Semana 12 — A11y & Microinteracciones)
+   BEM estricto, alto contraste y soporte de modo claro / oscuro.
+   ========================================================================== */
+
+/* 1. Botón de Favorito en Landing Principal (index.html) */
+.btn-favorito-landing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  font-family: var(--font-family-sans, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  background-color: var(--color-bg-surface, #ffffff);
+  color: var(--color-text-primary, #0f172a);
+  cursor: pointer;
+  transition: all 0.18s ease-in-out;
+}
+
+.btn-favorito-landing:hover {
+  background-color: var(--color-bg-base, #f8fafc);
+  border-color: var(--color-border-medium, #cbd5e1);
+  transform: translateY(-1px);
+}
+
+.btn-favorito-landing--activo {
+  background-color: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.btn-favorito-landing__icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.btn-favorito-landing__count {
+  font-size: 0.72rem;
+  font-family: var(--font-family-mono, monospace);
+  opacity: 0.85;
+}
+
+/* 2. Botón de Favorito en Demostrador React (demo.html) */
+.quadrate-live__card-acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.quadrate-live__btn-favorito {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-family: var(--font-family-sans, sans-serif);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: var(--font-weight-semibold, 600);
+  padding: 0.35rem 0.6rem;
+  min-height: 30px;
+  border-radius: var(--radius-pill, 9999px);
+  border: 1px solid var(--color-border-medium, #cbd5e1);
+  background-color: var(--color-bg-surface, #ffffff);
+  color: var(--color-text-primary, #0f172a);
+  cursor: pointer;
+  transition: all var(--transition-fast, 0.15s ease);
+  white-space: nowrap;
+}
+
+.quadrate-live__btn-favorito:hover {
+  border-color: #d97706;
+  background-color: var(--color-bg-base, #f8fafc);
+  color: #d97706;
+}
+
+.quadrate-live__btn-favorito--activo {
+  background-color: #fef3c7;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.quadrate-live__favorito-star {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.quadrate-live__favorito-contador {
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.7rem;
+  opacity: 0.85;
+}

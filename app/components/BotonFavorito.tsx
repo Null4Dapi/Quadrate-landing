@@ -5,14 +5,16 @@ import { useState } from "react";
 interface BotonFavoritoProps {
   readonly cocheraId: number;
   readonly nombreCochera: string;
+  readonly contadorInicial?: number;
 }
 
 export default function BotonFavorito({
   cocheraId,
-  nombreCochera
+  nombreCochera,
+  contadorInicial = 142
 }: BotonFavoritoProps) {
   const [esFavorito, setEsFavorito] = useState<boolean>(false);
-  const [contadorFavoritos, setContadorFavoritos] = useState<number>(142);
+  const [contadorFavoritos, setContadorFavoritos] = useState<number>(contadorInicial);
 
   const alternarFavorito = (): void => {
     setEsFavorito((prev) => {
@@ -34,9 +36,9 @@ export default function BotonFavorito({
         {esFavorito ? "★" : "☆"}
       </span>
       <span className="boton-favorito__texto">
-        {esFavorito ? "Guardado en Favoritos" : "Guardar en Favoritos"}
+        {esFavorito ? "Guardado" : "Guardar favorito"}
       </span>
-      <span className="boton-favorito__contador" aria-label={`${contadorFavoritos} usuarios la guardaron`}>
+      <span className="boton-favorito__contador" aria-label={`${contadorFavoritos} conductores la guardaron`}>
         ({contadorFavoritos})
       </span>
     </button>

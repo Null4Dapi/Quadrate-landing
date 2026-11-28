@@ -2,6 +2,7 @@
  * tarjeta-cochera.js — Compilado para Navegador
  */
 const React = window.React;
+const { useState } = React;
 
 /**
  * Componente accesible de tarjeta de cochera con datos en vivo.
@@ -24,6 +25,8 @@ export function TarjetaCochera({
   const porcentajeOcupacion = Math.round((cochera.plazasTotales - cochera.plazasDisponibles) / cochera.plazasTotales * 100);
   const esAforoCritico = cochera.plazasDisponibles <= 5;
   const tituloId = `cochera-nombre-${cochera.id}`;
+  const [esFavorito, setEsFavorito] = useState(false);
+  const [contadorFavoritos, setContadorFavoritos] = useState(115 + (Number(cochera.id) || 1) * 9);
   return /*#__PURE__*/React.createElement("article", {
     className: `quadrate-live__card ${estaSeleccionada ? "quadrate-live__card--selected" : ""} ${estaActualizada ? "quadrate-live__card--actualizada" : ""}`,
     "aria-labelledby": tituloId
@@ -76,11 +79,31 @@ export function TarjetaCochera({
     className: "quadrate-live__card-footer"
   }, /*#__PURE__*/React.createElement("div", {
     className: "quadrate-live__card-eta"
-  }, /*#__PURE__*/React.createElement("span", null, "ETA estimado: "), /*#__PURE__*/React.createElement("strong", null, cochera.tiempoEstimadoLlegadaMinutos, " min")), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", null, "ETA: "), /*#__PURE__*/React.createElement("strong", null, cochera.tiempoEstimadoLlegadaMinutos, " min")), /*#__PURE__*/React.createElement("div", {
+    className: "quadrate-live__card-acciones"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: `quadrate-live__btn-favorito ${esFavorito ? "quadrate-live__btn-favorito--activo" : ""}`,
+    onClick: e => {
+      e.stopPropagation();
+      setEsFavorito(!esFavorito);
+      setContadorFavoritos(c => esFavorito ? c - 1 : c + 1);
+    },
+    "aria-pressed": esFavorito,
+    "aria-label": `Guardar ${cochera.nombre} en favoritos`,
+    title: esFavorito ? "Quitar de favoritos" : "Guardar en favoritos"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "quadrate-live__favorito-star",
+    "aria-hidden": "true"
+  }, esFavorito ? "★" : "☆"), /*#__PURE__*/React.createElement("span", {
+    className: "quadrate-live__favorito-texto"
+  }, esFavorito ? "Guardado" : "Favorito"), /*#__PURE__*/React.createElement("span", {
+    className: "quadrate-live__favorito-contador"
+  }, "(", contadorFavoritos, ")")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: `quadrate-live__card-btn ${estaSeleccionada ? "quadrate-live__card-btn--active" : ""}`,
     onClick: () => onSeleccionarCochera(cochera),
     "aria-pressed": estaSeleccionada,
     "aria-label": `Simular reserva en ${cochera.nombre}, ${cochera.distrito}`
-  }, estaSeleccionada ? "Elegida ✓" : "Simular")));
+  }, estaSeleccionada ? "Elegida ✓" : "Simular"))));
 }

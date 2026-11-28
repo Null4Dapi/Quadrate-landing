@@ -1,6 +1,6 @@
 /* ==========================================================================
-   QUADRATE PE - ESTILOS GLOBALES EDITORIALES (Next.js 15 App Router)
-   Arquitectura BEM estricta, diseño responsive y tokens de alto contraste.
+   QUADRATE PE — ESTILOS EDITORIALES COMPLETOS (Next.js 15 App Router)
+   Diseño de producto comercial para estacionamientos en Lima Metropolitana.
    ========================================================================== */
 
 :root {
@@ -8,27 +8,30 @@
   --color-bg-surface: #ffffff;
   --color-bg-muted: #f1f5f9;
   --color-border: #e2e8f0;
+  --color-border-hover: #cbd5e1;
   --color-text-main: #0f172a;
   --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
   --color-brand: #0284c7;
-  --color-brand-hover: #0369a1;
+  --color-brand-dark: #0369a1;
+  --color-brand-light: #e0f2fe;
   --color-accent-amber: #d97706;
+  --color-accent-amber-light: #fef3c7;
   --color-success: #15803d;
-  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-success-light: #dcfce7;
+  --color-danger: #b91c1c;
+  --color-danger-light: #fee2e2;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body.quadrate-app {
   background-color: var(--color-bg-base);
   color: var(--color-text-main);
-  font-family: var(--font-family-base);
-  line-height: 1.6;
+  font-family: var(--font-sans);
+  line-height: 1.5;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -42,281 +45,318 @@ body.quadrate-app {
   top: 0;
   z-index: 50;
 }
-
 .header-app__container {
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 1rem 1.5rem;
+  padding: 0.9rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-
 .header-app__brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
   text-decoration: none;
-  color: var(--color-text-main);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.header-app__logo {
-  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--color-brand);
 }
-
+.header-app__logo { font-size: 1.35rem; color: var(--color-brand); letter-spacing: -0.03em; }
 .header-app__badge {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   background-color: var(--color-bg-muted);
   color: var(--color-text-secondary);
-  padding: 0.2rem 0.5rem;
+  padding: 0.2rem 0.45rem;
   border-radius: 4px;
-  font-weight: 600;
+  font-weight: 700;
 }
-
-.header-app__list {
-  display: flex;
-  gap: 1.5rem;
-  list-style: none;
-}
-
+.header-app__list { display: flex; gap: 1.75rem; list-style: none; }
 .header-app__link {
   text-decoration: none;
   color: var(--color-text-secondary);
   font-size: 0.95rem;
-  font-weight: 500;
-  transition: color 0.15s ease-in-out;
+  font-weight: 600;
+  transition: color 0.15s ease;
 }
+.header-app__link:hover { color: var(--color-brand); }
 
-.header-app__link:hover,
-.header-app__link:focus-visible {
-  color: var(--color-brand);
-}
-
-/* Contenido Principal */
+/* Contenedor Principal */
 .main-content {
   flex: 1;
-  max-width: 1120px;
+  max-width: 1180px;
   width: 100%;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem;
+  padding: 2.5rem 1.5rem 4rem;
 }
 
-/* Hero Section */
-.hero-hub {
-  margin-bottom: 3rem;
+/* Hero Oficial Quadrate */
+.hero-oficial {
+  margin-bottom: 3.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--color-border);
 }
-
-.hero-hub__header {
-  margin-bottom: 1.5rem;
-}
-
-.hero-hub__tag {
+.hero-oficial__badge {
   display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-brand);
-  background-color: #e0f2fe;
-  padding: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-brand-dark);
+  background-color: var(--color-brand-light);
+  padding: 0.3rem 0.8rem;
   border-radius: 9999px;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.hero-oficial__title {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.25rem;
+}
+.hero-oficial__title--primario { color: var(--color-text-main); }
+.hero-oficial__title--acento { color: var(--color-brand); }
+.hero-oficial__descripcion {
+  font-size: 1.15rem;
+  color: var(--color-text-secondary);
+  max-width: 780px;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+.hero-oficial__metricas { display: flex; flex-wrap: wrap; gap: 2rem; }
+.hero-oficial__metrica-item { display: flex; flex-direction: column; }
+.hero-oficial__metrica-num { font-size: 1.8rem; font-weight: 800; color: var(--color-text-main); }
+.hero-oficial__metrica-label { font-size: 0.85rem; color: var(--color-text-muted); }
+
+/* Catálogo de Cocheras */
+.catalogo-seccion { margin-bottom: 3.5rem; }
+.catalogo-seccion__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.catalogo-seccion__eyebrow {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-brand);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  margin-bottom: 0.3rem;
 }
-
-.hero-hub__title {
-  font-size: 2.25rem;
+.catalogo-seccion__title {
+  font-size: 1.8rem;
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
   color: var(--color-text-main);
-  margin-bottom: 0.75rem;
+  letter-spacing: -0.025em;
 }
-
-.hero-hub__lead {
-  font-size: 1.125rem;
+.catalogo-seccion__subtitle {
+  font-size: 0.95rem;
   color: var(--color-text-secondary);
-  max-width: 720px;
+  margin-top: 0.4rem;
+}
+.catalogo-seccion__chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.catalogo-seccion__chip {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.catalogo-seccion__chip--activo {
+  background-color: var(--color-brand);
+  border-color: var(--color-brand);
+  color: #ffffff;
 }
 
-/* Tarjeta de Cochera (Server Component) */
+/* Grid de Cocheras */
+.catalogo-seccion__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.75rem;
+}
+
+/* Tarjeta de Cochera */
 .tarjeta-cochera {
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 1.75rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 1.6rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-
+.tarjeta-cochera:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+  border-color: var(--color-border-hover);
+}
 .tarjeta-cochera__encabezado {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  gap: 0.8rem;
 }
-
 .tarjeta-cochera__distrito {
-  font-size: 0.85rem;
-  font-weight: 600;
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: var(--color-brand);
   text-transform: uppercase;
+  margin-bottom: 0.25rem;
 }
-
 .tarjeta-cochera__nombre {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 750;
   color: var(--color-text-main);
+  line-height: 1.3;
 }
-
 .tarjeta-cochera__direccion {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+  margin-top: 0.3rem;
 }
+.tarjeta-cochera__badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.tarjeta-cochera__badge--verde { background-color: var(--color-success-light); color: var(--color-success); }
+.tarjeta-cochera__badge--celeste { background-color: var(--color-brand-light); color: var(--color-brand-dark); }
+.tarjeta-cochera__badge--ambar { background-color: var(--color-accent-amber-light); color: var(--color-accent-amber); }
+.tarjeta-cochera__badge--rojo { background-color: var(--color-danger-light); color: var(--color-danger); }
 
+/* Métricas en Grid interno */
 .tarjeta-cochera__metricas {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
   background-color: var(--color-bg-muted);
-  padding: 1rem;
-  border-radius: 6px;
+  padding: 0.9rem;
+  border-radius: 8px;
 }
-
-.tarjeta-cochera__metrica-item {
-  display: flex;
-  flex-direction: column;
-}
-
+.tarjeta-cochera__metrica-item { display: flex; flex-direction: column; }
 .tarjeta-cochera__metrica-etiqueta {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+.tarjeta-cochera__metrica-valor { font-size: 1.15rem; font-weight: 800; color: var(--color-text-main); }
+.tarjeta-cochera__metrica-valor--exito { color: var(--color-success); }
+
+/* Acciones y Botón de Favorito */
+.tarjeta-cochera__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  gap: 0.75rem;
+}
+.tarjeta-cochera__garita-estado {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
   font-weight: 600;
 }
 
-.tarjeta-cochera__metrica-valor {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--color-text-main);
-}
-
-.tarjeta-cochera__metrica-valor--exito {
-  color: var(--color-success);
-}
-
-/* Botón Favorito (Client Component) */
+/* Botón Favorito Interactivo (Client Component) */
 .boton-favorito {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  border-radius: 6px;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 7px;
   border: 1px solid var(--color-border);
   background-color: var(--color-bg-surface);
   color: var(--color-text-main);
   cursor: pointer;
   transition: all 0.15s ease-in-out;
-  align-self: flex-start;
 }
-
 .boton-favorito:hover {
   background-color: var(--color-bg-muted);
-  border-color: #cbd5e1;
+  border-color: var(--color-border-hover);
 }
-
 .boton-favorito--activo {
-  background-color: #fef3c7;
+  background-color: var(--color-accent-amber-light);
   border-color: var(--color-accent-amber);
   color: #92400e;
 }
+.boton-favorito__icono { font-size: 1rem; }
+.boton-favorito__contador { font-size: 0.8rem; opacity: 0.85; }
 
-.boton-favorito__icono {
-  font-size: 1.1rem;
+/* Módulos Resumen */
+.modulos-resumen {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 2.5rem 2rem;
 }
-
-/* Sección About */
-.about-view {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
+.modulos-resumen__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text-main);
+  margin-bottom: 1.5rem;
 }
+.modulos-resumen__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.modulos-resumen__card {
+  background-color: var(--color-bg-muted);
+  padding: 1.25rem;
+  border-radius: 8px;
+  border-left: 3px solid var(--color-brand);
+}
+.modulos-resumen__card-title { font-size: 1.1rem; font-weight: 750; margin-bottom: 0.5rem; }
+.modulos-resumen__card-desc { font-size: 0.9rem; color: var(--color-text-secondary); }
+.modulos-resumen__link { color: var(--color-brand); font-weight: 700; text-decoration: underline; }
 
+/* Vista About */
+.about-view { display: flex; flex-direction: column; gap: 2rem; }
 .about-view__articulo {
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 2rem;
+  border-radius: 12px;
+  padding: 2.2rem;
 }
-
-.about-view__subtitulo {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--color-text-main);
-  margin-bottom: 1rem;
-}
-
-.about-view__parrafo {
-  margin-bottom: 1rem;
-  color: var(--color-text-secondary);
-  font-size: 1rem;
-}
-
+.about-view__subtitulo { font-size: 1.35rem; font-weight: 800; margin-bottom: 1rem; }
+.about-view__parrafo { font-size: 1rem; color: var(--color-text-secondary); margin-bottom: 1rem; }
 .about-view__equipo-lista {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
-
 .about-view__integrante {
   background-color: var(--color-bg-muted);
-  padding: 1rem;
-  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
   border-left: 3px solid var(--color-brand);
 }
-
-.about-view__integrante-nombre {
-  font-weight: 600;
-  color: var(--color-text-main);
-}
-
-.about-view__integrante-codigo {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
-  font-family: var(--font-family-mono);
-}
+.about-view__integrante-nombre { font-weight: 700; }
+.about-view__integrante-codigo, .about-view__integrante-rol { font-size: 0.85rem; color: var(--color-text-muted); }
 
 /* Footer Institucional */
 .footer-app {
   background-color: var(--color-bg-surface);
   border-top: 1px solid var(--color-border);
-  padding: 2rem 1.5rem;
+  padding: 2.5rem 1.5rem;
   margin-top: auto;
 }
-
-.footer-app__container {
-  max-width: 1120px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.footer-app__copy {
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
-  margin-bottom: 0.5rem;
-}
-
-.footer-app__meta {
-  font-size: 0.8rem;
-  color: #94a3b8;
-}
+.footer-app__container { max-width: 1180px; margin: 0 auto; text-align: center; }
+.footer-app__copy { font-size: 0.9rem; color: var(--color-text-secondary); font-weight: 600; }
+.footer-app__meta { font-size: 0.8rem; color: var(--color-text-muted); margin-top: 0.3rem; }

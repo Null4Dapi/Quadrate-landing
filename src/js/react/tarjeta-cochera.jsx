@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 /**
  * Componente accesible de tarjeta de cochera con datos en vivo.
@@ -24,6 +24,10 @@ export function TarjetaCochera({
 
   const esAforoCritico = cochera.plazasDisponibles <= 5;
   const tituloId = `cochera-nombre-${cochera.id}`;
+  const [esFavorito, setEsFavorito] = useState(false);
+  const [contadorFavoritos, setContadorFavoritos] = useState(
+    115 + (Number(cochera.id) || 1) * 9
+  );
 
   return (
     <article
@@ -86,20 +90,46 @@ export function TarjetaCochera({
 
       <footer className="quadrate-live__card-footer">
         <div className="quadrate-live__card-eta">
-          <span>ETA estimado: </span>
+          <span>ETA: </span>
           <strong>{cochera.tiempoEstimadoLlegadaMinutos} min</strong>
         </div>
-        <button
-          type="button"
-          className={`quadrate-live__card-btn ${
-            estaSeleccionada ? "quadrate-live__card-btn--active" : ""
-          }`}
-          onClick={() => onSeleccionarCochera(cochera)}
-          aria-pressed={estaSeleccionada}
-          aria-label={`Simular reserva en ${cochera.nombre}, ${cochera.distrito}`}
-        >
-          {estaSeleccionada ? "Elegida ✓" : "Simular"}
-        </button>
+        <div className="quadrate-live__card-acciones">
+          <button
+            type="button"
+            className={`quadrate-live__btn-favorito ${
+              esFavorito ? "quadrate-live__btn-favorito--activo" : ""
+            }`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setEsFavorito(!esFavorito);
+              setContadorFavoritos((c) => (esFavorito ? c - 1 : c + 1));
+            }}
+            aria-pressed={esFavorito}
+            aria-label={`Guardar ${cochera.nombre} en favoritos`}
+            title={esFavorito ? "Quitar de favoritos" : "Guardar en favoritos"}
+          >
+            <span className="quadrate-live__favorito-star" aria-hidden="true">
+              {esFavorito ? "★" : "☆"}
+            </span>
+            <span className="quadrate-live__favorito-texto">
+              {esFavorito ? "Guardado" : "Favorito"}
+            </span>
+            <span className="quadrate-live__favorito-contador">
+              ({contadorFavoritos})
+            </span>
+          </button>
+          <button
+            type="button"
+            className={`quadrate-live__card-btn ${
+              estaSeleccionada ? "quadrate-live__card-btn--active" : ""
+            }`}
+            onClick={() => onSeleccionarCochera(cochera)}
+            aria-pressed={estaSeleccionada}
+            aria-label={`Simular reserva en ${cochera.nombre}, ${cochera.distrito}`}
+          >
+            {estaSeleccionada ? "Elegida ✓" : "Simular"}
+          </button>
+        </div>
       </footer>
     </article>
   );

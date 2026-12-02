@@ -14,6 +14,7 @@ import { inicializarTourCaseta } from "./features/caseta-tour.js";
 import { inicializarSliderTestimonios } from "./features/testimonials-slider.js";
 import { inicializarHeroTelefono3D } from "./features/hero-phone/index.js";
 import { inicializarConmutadorTema } from "./features/theme-switcher.js";
+import { inicializarBotonFavoritoLanding } from "./features/favorito-landing.js";
 import { CONTENIDO_LANDING } from "./content.js";
 import { CONFIGURACION_APP } from "./config.js";
 
@@ -68,6 +69,7 @@ function arrancarAplicacion() {
   inicializarSliderTestimonios();
   inicializarHeroTelefono3D();
   inicializarConmutadorTema();
+  inicializarBotonFavoritoLanding();
   console.info(
     `[${CONFIGURACION_APP.NOMBRE_PROYECTO}] Página product-first inicializada · v${CONFIGURACION_APP.VERSION}`
   );

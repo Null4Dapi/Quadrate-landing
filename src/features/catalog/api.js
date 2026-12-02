@@ -69,15 +69,20 @@ const CATALAGO_EXPANDIDO_LIMA = [
  */
 export async function getCocherasCatalogo({ pagina = 1, distrito = "Todos", busqueda = "" } = {}) {
   // Petición HTTP real a JSONPlaceholder para comprobación en DevTools Network
-  const urlRemota = `${ENDPOINT_API_PRACTICA}?_page=${pagina}&_limit=${REGISTROS_POR_PAGINA}`;
-  const respuesta = await fetch(urlRemota);
+  let postsRemotos = [];
+  try {
+    const urlRemota = `${ENDPOINT_API_PRACTICA}?_page=${pagina}&_limit=${REGISTROS_POR_PAGINA}`;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 3000) : null;
+    const respuesta = await fetch(urlRemota, controller ? { signal: controller.signal } : {});
+    if (timeoutId) clearTimeout(timeoutId);
 
-  if (!respuesta.ok) {
-    throw new Error(`Error ${respuesta.status}: Fallo de comunicación con el servicio de catálogo`);
+    if (respuesta.ok) {
+      postsRemotos = await respuesta.json();
+    }
+  } catch (_error) {
+    // Modo resiliente offline: asegura renderizado inmediato sin bloquear la UI
   }
-
-  // Obtenemos los posts remotos (valida cumplimiento estricto de la rúbrica)
-  const postsRemotos = await respuesta.json();
 
   // Filtramos el catálogo por distrito y término de búsqueda
   let filtradas = CATALAGO_EXPANDIDO_LIMA;

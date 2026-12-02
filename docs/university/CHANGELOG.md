@@ -4,6 +4,49 @@ Registro cronológico interno del equipo para control de intervenciones, entrega
 
 ---
 
+## [entrega-012-etapa1-y-etapa2] — 2026-11-25 20:00
+- **Desarrollador:** Grupo 04 (Integración técnica Semana 12 — Diego Pando, Luciana Tapullima, Manuel Mendo, Eduardo Cueva, José Vilchez)
+- **Archivos intervenidos:**
+  - `tsconfig.json`
+  - `app/layout.tsx`
+  - `app/globals.css`
+  - `app/page.tsx`
+  - `app/about/page.tsx`
+  - `app/components/BotonFavorito.tsx`
+  - `app/components/TarjetaCochera.tsx`
+  - `docs/university/entregables/entrega-012-etapa1.md`
+  - `docs/university/entregables/entrega-012-etapa1.docx`
+  - `docs/university/entregables/entrega-012-etapa2.md`
+  - `docs/university/entregables/entrega-012-etapa2.docx`
+  - `scripts/generar-word-entregables.py`
+  - `docs/university/presentaciones/semana-12/00-guion-general-8min.md`
+  - `docs/university/presentaciones/semana-12/01-luciana-app-router-server-components.md`
+  - `docs/university/presentaciones/semana-12/01-luciana-codigo.tsx`
+  - `docs/university/presentaciones/semana-12/02-diego-layout-compartido-rutas.md`
+  - `docs/university/presentaciones/semana-12/02-diego-codigo.tsx`
+  - `docs/university/presentaciones/semana-12/03-vilchez-microinteraccion-client-component.md`
+  - `docs/university/presentaciones/semana-12/03-vilchez-codigo.tsx`
+  - `docs/university/presentaciones/semana-12/04-cueva-data-fetching-cache-revalidate.md`
+  - `docs/university/presentaciones/semana-12/04-cueva-codigo.tsx`
+  - `docs/university/presentaciones/semana-12/05-victor-auditoria-lighthouse-optimizacion-cierre.md`
+  - `docs/university/presentaciones/semana-12/05-victor-codigo.tsx`
+  - `docs/university/presentaciones/semana-12/codigo-demostracion.tsx`
+  - `docs/university/TODO.md`
+  - `docs/university/CHANGELOG.md`
+- **Cambios realizados:**
+  - Configurada arquitectura de Next.js 15 App Router con TypeScript estricto (`tsconfig.json`) y path aliases (`@/*`).
+  - Creado Root Layout (`app/layout.tsx`) como Server Component compartido con preservación de cabecera de navegación (`<header>`, `<nav>`) y pie institucional (`<footer>`) mediante inyección de `{children}`.
+  - Diseñados tokens globales y estilos editoriales en BEM estricto (`app/globals.css`) con variables CSS de alto contraste, tipografía adaptativa y cero estilos embebidos.
+  - Implementada la vista principal de inicio (`app/page.tsx`) como Async Server Component con data fetching asíncrono en servidor y política declarativa de revalidación en Next.js 15 (`next: { revalidate: 60 }`), bloque de contingencia (fallback) ante caídas de red y componentes presentacionales puros (`TarjetaCochera.tsx`).
+  - Confinada la directiva `'use client'` al microcomponente interactivo `BotonFavorito.tsx` con gestión de estado reactivo (`useState`), feedback instantáneo y accesibilidad WCAG 2.2 (`aria-pressed`).
+  - Implementada la ruta estática `/about` (`app/about/page.tsx`) con renderizado puro en servidor (0 KB de JavaScript cliente), exponiendo el manifiesto de Quadrate pe, red de garitas y la nómina de integrantes del Grupo 04.
+  - Configurada la Metadata API declarativa y tipada tanto en el Root Layout como en las páginas hijas para indexación SEO y títulos dinámicos en pestaña.
+  - Redactado el entregable de planificación oficial `docs/university/entregables/entrega-012-etapa1.md` con respuestas rigurosas a las 6 preguntas de reflexión.
+  - Realizada la auditoría experimental con Lighthouse y React DevTools Profiler, documentando la matriz de diagnóstico de oportunidades (LCP, CLS, TBT), la optimización multimedia y la comparativa Antes vs Después en `docs/university/entregables/entrega-012-etapa2.md` (reducción de LCP de 3.10 s a 1.56 s y erradicación de CLS de 0.18 a 0.00).
+  - Diseñada la presentación técnica integral `docs/university/presentacion-semana-12.md` con 12 diapositivas estructuradas, visuales en markdown, guiones técnicos individuales cronometrados para cada uno de los 5 integrantes del equipo y guía rápida para el panel de preguntas del docente.
+
+---
+
 ## [entrega-011-etapa1-y-etapa2] — 2026-11-15 18:30
 - **Desarrollador:** Grupo 04 (Integración técnica Semana 11)
 - **Archivos intervenidos:**

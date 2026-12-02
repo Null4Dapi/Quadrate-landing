@@ -8,9 +8,9 @@
 | **Integrantes** | Pando Alanzo, Diego Iglesia (202310012)<br>Tapullima Herrera, Luciana del pilar (202310045)<br>Mendo Ruiz, Manuel (202310078)<br>Cueva Fabian, Eduardo (202310091)<br>Vilchez, José (202310103) |
 | **Docente principal** | Mag. Ing. Juan Carlos Ramos |
 | **Docente laboratorio** | Ing. Roberto Sánchez Solís |
-| **Repositorio GitHub** | https://github.com/edufabian/Quadrate-landing |
+| **Repositorio GitHub** | https://github.com/Null4Dapi/Quadrate-landing |
 | **URL pública actual (Firebase)** | https://quadratepe.web.app |
-| **URL Vercel (Etapa 2)** | *Pendiente de publicación en Paso 2 (configuración `vercel.json` lista)* |
+| **URL Vercel (Etapa 2)** | https://quadrate-landing.vercel.app |
 
 ---
 
@@ -116,3 +116,13 @@ Antes de cerrar esta Etapa 1, ejecutamos en local las tres comprobaciones del pi
 - `npx next build`: **exit code 0**, compilando rutas estáticas `/`, `/_not-found` y `/about` tras excluir `docs` en `tsconfig.json` para evitar interferencia con fragmentos de presentaciones pasadas.
 
 Con esta planificación verificada, autorizamos el paso a la **Etapa 2 (Despliegue en Vercel, captura de evidencias de Práctica 13 y consolidación del Informe Final)**.
+
+---
+
+## 10. Evidencia de publicación y CI/CD verificada
+
+![Despliegue en Producción en Vercel — Quadrate pe](evidencias/evidencia-vercel-deployed.jpg)
+
+![Dashboard de Vercel — Overview y Observability](evidencias/evidencia-vercel-dashboard.jpg)
+
+![Ejecución exitosa de GitHub Actions — CI Quadrate Frontend](evidencias/evidencia-github-actions-ci.png)

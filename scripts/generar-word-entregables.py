@@ -1,5 +1,7 @@
+import io
 import os
 import re
+from PIL import Image as PilImage
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -203,6 +205,36 @@ def convert_md_to_docx(md_path, docx_path, doc_title="Entregable Académico"):
             i += 1
             continue
 
+        # Imágenes Markdown: ![alt](ruta)
+        img_match = re.match(r'^!\[(.*?)\]\((.*?)\)$', line.strip())
+        if img_match:
+            alt_text, rel_img_path = img_match.groups()
+            img_path = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(md_path)), rel_img_path))
+            if os.path.exists(img_path):
+                p_img = doc.add_paragraph()
+                p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p_img.paragraph_format.space_before = Pt(6)
+                p_img.paragraph_format.space_after = Pt(2)
+                with PilImage.open(img_path) as pil_im:
+                    w_px, h_px = pil_im.size
+                    buf = io.BytesIO()
+                    pil_im.convert("RGB").save(buf, format="PNG")
+                    buf.seek(0)
+                img_width = Inches(3.8) if h_px > w_px else Inches(5.8)
+                p_img.add_run().add_picture(buf, width=img_width)
+                if alt_text:
+                    p_cap = doc.add_paragraph()
+                    p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_cap.paragraph_format.space_after = Pt(8)
+                    cap_run = p_cap.add_run(alt_text)
+                    cap_run.italic = True
+                    cap_run.font.size = Pt(9)
+                    cap_run.font.color.rgb = RGBColor(71, 85, 105)
+            else:
+                add_styled_paragraph(doc, f"[Imagen no encontrada: {rel_img_path}]", space_after=5)
+            i += 1
+            continue
+
         # Encabezados
         if line.startswith("# "):
             p = doc.add_paragraph()
@@ -389,11 +421,16 @@ def process_markdown_table(doc, lines):
 if __name__ == "__main__":
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     entregables_dir = os.path.join(base_dir, "docs", "university", "entregables")
-    
-    etapa1_md = os.path.join(entregables_dir, "entrega-012-etapa1.md")
-    etapa1_docx = os.path.join(entregables_dir, "entrega-012-etapa1.docx")
-    convert_md_to_docx(etapa1_md, etapa1_docx, "Guía 12 - Etapa 1: Next.js 15 App Router")
-    
-    etapa2_md = os.path.join(entregables_dir, "entrega-012-etapa2.md")
-    etapa2_docx = os.path.join(entregables_dir, "entrega-012-etapa2.docx")
-    convert_md_to_docx(etapa2_md, etapa2_docx, "Guía 12 - Etapa 2: Core Web Vitals & DevTools")
+    examen_dir = os.path.join(base_dir, "docs", "university", "Examen final")
+
+    documentos = [
+        ("entrega-013-etapa1.md", "entrega-013-etapa1.docx", entregables_dir, "Semana 13 - Entrega Final Etapa 1"),
+        ("entrega-013-etapa2.md", "entrega-013-etapa2.docx", entregables_dir, "Guía 13 - Etapa 2: Vercel, Variables y CI/CD"),
+        ("EXAMEN-FINAL-QUADRATE-PE.md", "EXAMEN-FINAL-QUADRATE-PE.docx", examen_dir, "Examen Final Integrado - Quadrate pe"),
+    ]
+
+    for md_name, docx_name, folder, title in documentos:
+        md_file = os.path.join(folder, md_name)
+        docx_file = os.path.join(folder, docx_name)
+        if os.path.exists(md_file):
+            convert_md_to_docx(md_file, docx_file, title)

@@ -8,7 +8,7 @@
 | **Integrantes** | Pando Alanzo, Diego Iglesia (202310012)<br>Tapullima Herrera, Luciana del pilar (202310045)<br>Mendo Ruiz, Manuel (202310078)<br>Cueva Fabian, Eduardo (202310091)<br>Vilchez, José (202310103) |
 | **Docente principal** | Mag. Ing. Juan Carlos Ramos |
 | **Docente laboratorio** | Ing. Roberto Sánchez Solís |
-| **Repositorio GitHub** | https://github.com/Null4Dapi/Quadrate-landing |
+| **Repositorio GitHub** | https://github.com/edufabian/Quadrate-landing |
 | **URL pública actual (Firebase)** | https://quadratepe.web.app |
 | **URL Vercel (Etapa 2)** | *Pendiente de publicación en Paso 2 (configuración `vercel.json` lista)* |
 

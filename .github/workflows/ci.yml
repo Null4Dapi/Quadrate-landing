@@ -1,0 +1,37 @@
+name: CI Quadrate Frontend
+
+on:
+  push:
+    branches: [main, semana-12, semana-13]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-calidad:
+    name: Pruebas, Guardas y Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas unitarias y guardas de seguridad
+        run: npm test
+
+      - name: Construir sitio estático de producción (dist)
+        run: npm run build:local
+
+      - name: Verificar compilación TypeScript y Next.js 15 App Router
+        run: npx next build

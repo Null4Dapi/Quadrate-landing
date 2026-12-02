@@ -56,3 +56,13 @@ Semáforo de control interno del equipo para seguimiento de guías, enunciados y
 - [x] `entregables/entrega-012-etapa2.md` / `entrega-012-etapa2.docx`: Auditoría de rendimiento con Lighthouse (Core Web Vitals), DevTools Profiler y optimización antes/después (versiones Markdown y Microsoft Word descargable)
 - [x] `presentaciones/semana-12/`: Suite modular de exposición (guion maestro de 8 min, fichas individuales de Luciana, Diego, Vílchez, Cueva y Víctor/Manuel con sus respectivos códigos de proyección y demo integral)
 
+---
+
+## Semana 13 (Despliegue Cloud en Vercel, Variables de Entorno, CI/CD y Entrega Final)
+- [x] `enunciados/guia-013-etapa1.md`: Transcripción fiel de Proyecto Integrador — Entrega Final
+- [x] `enunciados/guia-013-etapa2.md`: Transcripción fiel de Guía de Práctica N.º 13 (Vercel, Variables de Entorno y GitHub Actions)
+- [x] `entregables/entrega-013-etapa1.md`: Planificación de Entrega Final, matriz `RF-01`–`RF-10`, `.env.example`, `vercel.json` y workflow CI (`.github/workflows/ci.yml`)
+- [ ] `entregables/entrega-013-etapa2.md`: Vincular URL pública de Vercel, capturas de dashboard, ejecución de GitHub Actions y respuestas de Práctica 13
+- [ ] `Examen final/`: Informe Final Integrado siguiendo estrictamente `PLANTILLA DEL EXAMEN - FINAL.md`
+- [ ] `presentaciones/semana-13/`: Guion general de 8 min y fichas individuales por separado
+

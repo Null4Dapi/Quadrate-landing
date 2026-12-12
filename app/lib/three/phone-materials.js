@@ -158,8 +158,8 @@ export function crearTexturaVidrioTrasero(THREE, colorHexFondo, colorTextoLogo) 
  */
 export function crearTexturaPantalla(THREE, rutaImagen = "src/assets/app-screen-hero.webp") {
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 2048;
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";

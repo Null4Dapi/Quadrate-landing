@@ -17,13 +17,18 @@ const PANTALLAS_CASETA_3D = [
 export interface CasetaPhone3DProps {
   pasoActivo: number;
   onReady?: () => void;
+  onFallback?: () => void;
 }
 
 interface MaterialesTelefono {
   pantalla: THREE.MeshBasicMaterial;
 }
 
-export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProps) {
+export default function CasetaPhone3D({
+  pasoActivo,
+  onReady,
+  onFallback,
+}: CasetaPhone3DProps) {
   const contenedorRef = useRef<HTMLDivElement | null>(null);
   const cambiarPasoRef = useRef<((indice: number) => void) | null>(null);
 
@@ -35,6 +40,7 @@ export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProp
     try {
       renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
+      onFallback?.();
       return;
     }
 
@@ -70,6 +76,7 @@ export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProp
     const ctx = canvasTextura.getContext("2d");
     if (!ctx) {
       renderizador.dispose();
+      onFallback?.();
       return;
     }
 
@@ -98,6 +105,7 @@ export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProp
     escena.add(grupoTelefono);
 
     let desmontado = false;
+    let primerFrameNotificado = false;
 
     const cambiarPaso = (indice: number) => {
       const ruta = PANTALLAS_CASETA_3D[indice] ?? PANTALLAS_CASETA_3D[0];
@@ -108,6 +116,10 @@ export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProp
         ctx.drawImage(img, 0, 0, 1024, 2048);
         texturaPantalla.needsUpdate = true;
         renderizador.render(escena, camara);
+        if (!primerFrameNotificado) {
+          primerFrameNotificado = true;
+          onReady?.();
+        }
       };
       img.onload = pintar;
       img.src = ruta;
@@ -118,7 +130,6 @@ export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProp
 
     cambiarPasoRef.current = cambiarPaso;
     cambiarPaso(pasoActivo);
-    onReady?.();
 
     const redimensionar = () => {
       const w = contenedor.clientWidth;
@@ -143,7 +154,7 @@ export default function CasetaPhone3D({ pasoActivo, onReady }: CasetaPhone3DProp
     };
     // Inicialización única del lienzo WebGL
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onReady]);
+  }, [onReady, onFallback]);
 
   useEffect(() => {
     cambiarPasoRef.current?.(pasoActivo);

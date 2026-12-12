@@ -11,7 +11,7 @@ const CasetaPhone3D = dynamic(() => import("./CasetaPhone3D"), {
 interface PasoCaseta {
   readonly titulo: string;
   readonly detalle: string;
-  readonly imagen: string;
+  readonly pantalla: string;
   readonly alt: string;
 }
 
@@ -20,22 +20,22 @@ const PASOS_CASETA: readonly PasoCaseta[] = [
     titulo: "Check-in y Check-out en menos de 3 segundos",
     detalle:
       "Escaneo veloz de pases QR o registro instantáneo por placa vehicular con la cámara del dispositivo.",
-    imagen: "/assets/caseta-mockup-checkin.svg",
-    alt: "Mockup interactivo del panel de check-in QR de caseta Quadrate pe",
+    pantalla: "/assets/app-screen-checkin.webp",
+    alt: "Pantalla real de escaneo QR de caseta Quadrate pe",
   },
   {
     titulo: "Control automático de aforo y plazas libres",
     detalle:
       "El sistema descuenta ingresos y libera plazas al egreso, evitando la saturación del local en portón.",
-    imagen: "/assets/caseta-mockup-aforo.svg",
-    alt: "Mockup interactivo de control de aforo en vivo Quadrate pe",
+    pantalla: "/assets/app-screen-aforo.webp",
+    alt: "Pantalla real de control automático de aforo Quadrate pe",
   },
   {
     titulo: "Monetización dinámica de franjas valle",
     detalle:
       "Tarifas promocionales en horarios de baja demanda para aumentar la rotación y rentabilidad.",
-    imagen: "/assets/caseta-mockup-valle.svg",
-    alt: "Mockup interactivo de tarifas dinámicas en horas valle Quadrate pe",
+    pantalla: "/assets/app-screen-cupones.webp",
+    alt: "Pantalla real de tarifas y cupones de franjas valle Quadrate pe",
   },
 ];
 
@@ -44,11 +44,12 @@ export function CasetaTourSection() {
   const [pausado, setPausado] = useState(false);
   const [cercaDelViewport, setCercaDelViewport] = useState(false);
   const [activo3D, setActivo3D] = useState(false);
+  const [usarFallback, setUsarFallback] = useState(false);
   const seccionRef = useRef<HTMLElement | null>(null);
 
   const manejarListo3D = useCallback(() => setActivo3D(true), []);
+  const manejarFallback = useCallback(() => setUsarFallback(true), []);
 
-  // Difiere la inicialización del segundo contexto WebGL hasta que el usuario se acerque a esta sección.
   useEffect(() => {
     const el = seccionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
@@ -131,17 +132,30 @@ export function CasetaTourSection() {
               className={`caseta__figure${activo3D ? " caseta__figure--3d-active" : ""}`}
               id="caseta-figure"
             >
-              {cercaDelViewport && (
-                <CasetaPhone3D pasoActivo={activo} onReady={manejarListo3D} />
+              {cercaDelViewport && !usarFallback && (
+                <CasetaPhone3D
+                  pasoActivo={activo}
+                  onReady={manejarListo3D}
+                  onFallback={manejarFallback}
+                />
               )}
-              <Image
-                src={pasoActual.imagen}
-                alt={pasoActual.alt}
-                width={320}
-                height={320}
-                loading="lazy"
-                className="caseta__image"
-              />
+
+              {!activo3D && !usarFallback && (
+                <div className="caseta__phone-skeleton" aria-hidden="true" />
+              )}
+
+              {usarFallback && (
+                <div className="phone-fallback-bezel">
+                  <Image
+                    src={pasoActual.pantalla}
+                    alt={pasoActual.alt}
+                    width={260}
+                    height={520}
+                    loading="lazy"
+                    className="phone-fallback-bezel__img"
+                  />
+                </div>
+              )}
             </figure>
           </div>
         </div>

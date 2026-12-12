@@ -10,8 +10,8 @@ const HeroPhone3D = dynamic(() => import("./HeroPhone3D"), {
 
 /**
  * Contenedor para el iPhone 3D del Hero:
- * - Muestra una silueta limpia mientras WebGL inicializa (sin salto visual desde una imagen distinta).
- * - Si el dispositivo no soporta WebGL, cae limpiamente al mockup estático optimizado con `next/image`.
+ * - Muestra una silueta limpia mientras WebGL inicializa (cero recursos antiguos).
+ * - Si el dispositivo no soporta WebGL, usa la pantalla real `app-screen-hero.webp` en un marco limpio.
  */
 export function HeroPhoneVisual() {
   const [activo3D, setActivo3D] = useState(false);
@@ -34,15 +34,17 @@ export function HeroPhoneVisual() {
       )}
 
       {usarFallback && (
-        <Image
-          src="/assets/mockup-iphone-lado.webp"
-          alt="Mockup en perspectiva de la aplicación Quadrate pe en iPhone"
-          width={772}
-          height={1256}
-          priority
-          sizes="(max-width: 900px) 320px, 360px"
-          className="hero__mockup-image"
-        />
+        <div className="phone-fallback-bezel">
+          <Image
+            src="/assets/app-screen-hero.webp"
+            alt="Pantalla principal de la aplicación Quadrate pe en iPhone"
+            width={260}
+            height={520}
+            priority
+            sizes="(max-width: 900px) 248px, 260px"
+            className="phone-fallback-bezel__img"
+          />
+        </div>
       )}
     </figure>
   );

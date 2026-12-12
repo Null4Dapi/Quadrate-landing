@@ -33,19 +33,27 @@ test("app/globals.css respeta el orden CSS de @import antes de @font-face para T
   );
 });
 
-test("los assets críticos del Hero, Caseta y tipografía Satoshi existen en public/assets", () => {
-  const assets = [
+test("los assets reales del Hero, Caseta y tipografía Satoshi existen en public/assets sin mockups antiguos", () => {
+  const assetsReales = [
     "public/assets/logo.webp",
     "public/assets/app-screen-hero.webp",
     "public/assets/app-screen-checkin.webp",
     "public/assets/app-screen-aforo.webp",
     "public/assets/app-screen-cupones.webp",
-    "public/assets/mockup-iphone-lado.webp",
     "public/assets/qr-credencial.webp",
     "public/assets/fonts/Satoshi-Variable.woff2",
   ];
-  for (const asset of assets) {
+  for (const asset of assetsReales) {
     assert.equal(fs.existsSync(path.join(ROOT, asset)), true, `Falta el asset ${asset}`);
+  }
+  const mockupsAntiguos = [
+    "public/assets/caseta-mockup-checkin.svg",
+    "public/assets/caseta-mockup-aforo.svg",
+    "public/assets/caseta-mockup-valle.svg",
+    "public/assets/mockup-iphone-lado.webp",
+  ];
+  for (const antiguo of mockupsAntiguos) {
+    assert.equal(fs.existsSync(path.join(ROOT, antiguo)), false, `Debe eliminarse el recurso antiguo ${antiguo}`);
   }
 });
 

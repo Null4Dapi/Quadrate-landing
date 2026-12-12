@@ -165,3 +165,35 @@
 .hero__mockup-figure--3d-active .hero__phone-canvas {
   opacity: 1;
 }
+
+/* Silueta y marco de respaldo limpio para Caseta 3D y Hero (sin recursos antiguos) */
+.caseta__phone-skeleton {
+  width: 248px;
+  height: 500px;
+  border-radius: 42px;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.13) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: heroPhoneShimmer 1.4s ease-in-out infinite;
+}
+
+.phone-fallback-bezel {
+  width: 256px;
+  border-radius: 38px;
+  padding: 10px;
+  background: #141212;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.phone-fallback-bezel__img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 28px;
+}

@@ -1,61 +1,69 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import Link from "next/link";
+import { Providers } from "./providers";
+import { SiteHeader } from "./components/SiteHeader";
+import { SiteFooter } from "./components/SiteFooter";
 import "./globals.css";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://quadrate-landing.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    template: "%s | Quadrate pe — Cocheras Inteligentes en Lima",
-    default: "Quadrate pe — Red Inteligente de Playas de Estacionamiento en Lima"
+    template: "%s | Quadrate pe",
+    default: "Quadrate pe — La app web de estacionamiento de Lima",
   },
-  description: "Conectamos conductores con playas de estacionamiento verificadas en Lima Metropolitana. Aforo en tiempo real, tarifas transparentes y reserva de plazas.",
-  keywords: ["estacionamiento lima", "cocheras san isidro", "parqueo miraflores", "aforo cocheras"],
-  authors: [{ name: "Grupo 04 - Ingeniería de Software UAP" }]
+  description:
+    "Quadrate pe es la app web progresiva de las playas de estacionamiento de Lima: garita digital, aforo en vivo, caja con liquidación automática y demanda visible antes de llegar.",
+  keywords: [
+    "estacionamiento lima",
+    "cocheras san isidro",
+    "parqueo miraflores",
+    "aforo cocheras",
+    "garita digital qr",
+  ],
+  authors: [{ name: "Grupo 04 — Ingeniería de Software" }],
+  icons: {
+    icon: "/assets/favicon.svg",
+  },
+  openGraph: {
+    type: "website",
+    locale: "es_PE",
+    siteName: "Quadrate pe",
+    title: "Quadrate pe — La app web de estacionamiento de Lima",
+    description:
+      "Garita digital, aforo en vivo, tarifas transparentes por fracción y liquidación automática en Lima Metropolitana.",
+    images: [{ url: "/assets/logo.webp" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Quadrate pe — La app web de estacionamiento de Lima",
+    description:
+      "Garita digital, aforo en vivo, tarifas transparentes por fracción y liquidación automática en Lima Metropolitana.",
+    images: ["/assets/logo.webp"],
+  },
 };
 
+const SCRIPT_TEMA_INICIAL = `(function(){try{var t=localStorage.getItem("quadrate_theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}})();`;
+
 export default function RootLayout({
-  children
+  children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className="quadrate-app">
-        <header className="header-app">
-          <div className="header-app__container">
-            <Link href="/" className="header-app__brand" aria-label="Quadrate pe - Inicio">
-              <span className="header-app__logo">QUADRATE</span>
-              <span className="header-app__badge">LIMA PE</span>
-            </Link>
-            <nav className="header-app__nav" aria-label="Navegación principal">
-              <ul className="header-app__list">
-                <li className="header-app__item">
-                  <Link href="/" className="header-app__link">Inicio</Link>
-                </li>
-                <li className="header-app__item">
-                  <Link href="/about" className="header-app__link">Acerca de</Link>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </header>
-
-        <main className="main-content" id="main-content">
-          {children}
-        </main>
-
-        <footer className="footer-app">
-          <div className="footer-app__container">
-            <p className="footer-app__copy">
-              &copy; 2026 Quadrate pe · Plataforma de Experiencias Interactivas. Todos los derechos reservados.
-            </p>
-            <p className="footer-app__meta">
-              Universidad Autónoma del Perú · Facultad de Ingeniería · Grupo 04 (Ciclo V)
-            </p>
-          </div>
-        </footer>
-
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA_INICIAL }} />
+      </head>
+      <body>
+        <Providers>
+          <SiteHeader />
+          <main id="contenido-principal">{children}</main>
+          <SiteFooter />
+        </Providers>
         <SpeedInsights />
         <Analytics />
       </body>

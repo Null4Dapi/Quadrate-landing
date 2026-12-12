@@ -117,3 +117,23 @@ npm run lighthouse               # terminal 3: 3 corridas por URL + assertions
 
 `npm run lighthouse` es `lhci autorun`; los reportes de esa corrida quedan en `reports/lighthouse/ci/`, que no se versiona
 (el workflow los publica como artifact descargable).
+
+---
+
+## Optimizaciones aplicadas en PR 3 (`perf/optimizacion-cwv`)
+
+Se cerró el hallazgo abierto del LCP del Hero y se aplicaron optimizaciones de Core Web Vitals alineadas con Semana 13:
+
+1. **Imágenes optimizadas con `next/image` (`next.config.mjs` con AVIF + WebP):**
+   - `HeroPhoneVisual.tsx`: el mockup estático (`mockup-iphone-lado.webp`) se renderiza de inmediato en SSR con `priority` y `sizes="(max-width: 900px) 320px, 360px"`, eliminando la dependencia de JS para el primer pintado (LCP).
+   - `SiteHeader.tsx`: logotipo con `next/image` y `priority`.
+   - `app/page.tsx` y `CasetaTourSection.tsx`: tarjetas bajo el pliegue (`qr-credencial.webp`, `app-screen-aforo.webp`, mockups de respaldo) con `loading="lazy"` y dimensiones explícitas para mantener `CLS = 0`.
+2. **Code splitting con `next/dynamic` (`ssr: false`):**
+   - `HeroPhone3D` y `CasetaPhone3D` (Three.js + geometría y materiales procedurales del iPhone 15 Pro Max con pantallas reales `app-screen-hero.webp`, `app-screen-checkin.webp`, `app-screen-aforo.webp` y `app-screen-cupones.webp`) se descargan de forma diferida solo en el cliente; el First Load JS de `/` se mantiene en **118 kB** sin incluir Three.js en el bundle inicial.
+   - `SimuladorReserva` y `TelemetriaDrawerZustand` en `/demo` se cargan bajo demanda vía `next/dynamic(..., { ssr: false })`.
+3. **Verificación de build de producción (`npx next build`):**
+   - `/` (Static): `6.18 kB` (`118 kB` First Load JS)
+   - `/about` (Static): `162 B` (`106 kB` First Load JS)
+   - `/demo` (Static): `60.6 kB` (`170 kB` First Load JS)
+
+> Para registrar la comparativa final **Antes vs. Después** en tu entorno local o Preview de Vercel, ejecuta `npx next build && npx next start -p 3100` y corre Lighthouse en Chrome DevTools (preset Mobile, incógnito) sobre `/` y `/demo`.

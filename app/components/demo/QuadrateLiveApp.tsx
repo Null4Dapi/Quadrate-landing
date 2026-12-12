@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { DATOS_COCHERAS_INICIALES } from "../../features/catalog/datos-cocheras";
 import type { CocheraEnriquecida } from "../../features/catalog/types";
 import { useAppStore } from "../../store/appStore";
 import { aplicarTemaVisualDOM } from "../../store/syncChannel";
 import { CatalogoRemoto } from "./CatalogoRemoto";
 import { ContenedorLive } from "./ContenedorLive";
-import {
-  TelemetriaDrawerZustand,
-  ToastNotificacionZustand,
-  type EstadoWebSocket,
-} from "./NotificacionesPanel";
-import { SimuladorReserva } from "./SimuladorReserva";
+import { ToastNotificacionZustand, type EstadoWebSocket } from "./NotificacionesPanel";
+
+const SimuladorReserva = dynamic(
+  () => import("./SimuladorReserva").then((mod) => mod.SimuladorReserva),
+  { ssr: false }
+);
+
+const TelemetriaDrawerZustand = dynamic(
+  () => import("./NotificacionesPanel").then((mod) => mod.TelemetriaDrawerZustand),
+  { ssr: false }
+);
 
 interface TelemetriaPayload {
   tipo?: string;
@@ -68,12 +74,10 @@ export function QuadrateLiveApp() {
   const estaPausadoRef = useRef<boolean>(estaPausado);
   const indiceSimulacionRef = useRef<number>(0);
 
-  // Mantiene el estado de pausa en un ref para NO cerrar ni reabrir el WebSocket al pausar.
   useEffect(() => {
     estaPausadoRef.current = estaPausado;
   }, [estaPausado]);
 
-  // Sincronización del tema visual (Zustand + BroadcastChannel)
   const temaStore = useAppStore((state) => state.theme);
   useEffect(() => {
     aplicarTemaVisualDOM(temaStore);
@@ -81,7 +85,6 @@ export function QuadrateLiveApp() {
 
   const wsUrl = resolverUrlWebSocket();
 
-  // Ciclo de vida único de conexión WebSocket: conectar al montar, limpiar al desmontar.
   useEffect(() => {
     if (!wsUrl) {
       setEstadoWs("simulado");

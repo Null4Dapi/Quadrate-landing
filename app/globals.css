@@ -111,3 +111,13 @@
   gap: var(--space-3);
   margin-top: var(--space-2);
 }
+
+/* Transición LCP → 3D en el Hero: oculta suavemente el fallback cuando WebGL está listo */
+.hero__mockup-image {
+  transition: opacity 0.25s ease;
+}
+
+.hero__mockup-figure--3d-active .hero__mockup-image {
+  opacity: 0;
+  pointer-events: none;
+}

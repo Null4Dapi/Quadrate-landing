@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { HeroTypewriter } from "./components/landing/HeroTypewriter";
+import { HeroPhoneVisual } from "./components/landing/HeroPhoneVisual";
 import { FavoritoDestacadoButton } from "./components/landing/FavoritoDestacadoButton";
 import { CasetaTourSection } from "./components/landing/CasetaTourSection";
 import { RatesSection } from "./components/landing/RatesSection";
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      {/* 1. Hero: identidad display real de Quadrate pe */}
+      {/* 1. Hero: identidad display real + iPhone 3D dinámico con fallback LCP priority */}
       <section id="inicio" className="hero" aria-labelledby="hero-titulo">
         <div className="hero__container">
           <div className="hero__content">
@@ -32,15 +34,7 @@ export default function HomePage() {
           </div>
 
           <div className="hero__visual">
-            <figure className="hero__mockup-figure" id="hero-mockup-figure">
-              <img
-                src="/assets/mockup-iphone-lado.webp"
-                alt="Mockup en perspectiva de la aplicación Quadrate pe en iPhone"
-                width={772}
-                height={1256}
-                className="hero__mockup-image"
-              />
-            </figure>
+            <HeroPhoneVisual />
           </div>
         </div>
       </section>
@@ -74,13 +68,14 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="modules__card-visual modules__visual--garita" aria-hidden="true">
-                <img
+                <Image
                   src="/assets/qr-credencial.webp"
                   alt="Credencial digital QR con autorización de paso"
                   width={200}
                   height={200}
-                  className="modules__qr-img"
                   loading="lazy"
+                  sizes="200px"
+                  className="modules__qr-img"
                 />
               </div>
             </article>
@@ -153,13 +148,14 @@ export default function HomePage() {
               </div>
               <div className="modules__card-visual modules__visual--demanda" aria-hidden="true">
                 <figure className="modules__app-preview">
-                  <img
+                  <Image
                     src="/assets/app-screen-aforo.webp"
                     alt="Pantalla de la app Quadrate con reserva en trayecto y demanda activa en tiempo real"
                     width={280}
                     height={180}
-                    className="modules__app-img"
                     loading="lazy"
+                    sizes="280px"
+                    className="modules__app-img"
                   />
                 </figure>
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppStore } from "../store/appStore";
@@ -60,11 +61,12 @@ export function SiteHeader() {
         )}
 
         <Link href="/" className="header__brand" aria-label="Ir al inicio de Quadrate pe">
-          <img
+          <Image
             src="/assets/logo.webp"
             alt="Logotipo de Quadrate pe"
             width={34}
             height={37}
+            priority
             className="header__logo-img"
           />
           <span className="header__logo-text">Quadrate</span>

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+
+const CasetaPhone3D = dynamic(() => import("./CasetaPhone3D"), {
+  ssr: false,
+});
 
 interface PasoCaseta {
   readonly titulo: string;
@@ -36,6 +42,9 @@ const PASOS_CASETA: readonly PasoCaseta[] = [
 export function CasetaTourSection() {
   const [activo, setActivo] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const [activo3D, setActivo3D] = useState(false);
+
+  const manejarListo3D = useCallback(() => setActivo3D(true), []);
 
   useEffect(() => {
     if (pausado) return;
@@ -91,8 +100,12 @@ export function CasetaTourSection() {
           </div>
 
           <div className="caseta__visual">
-            <figure className="caseta__figure" id="caseta-figure">
-              <img
+            <figure
+              className={`caseta__figure${activo3D ? " caseta__figure--3d-active" : ""}`}
+              id="caseta-figure"
+            >
+              <CasetaPhone3D pasoActivo={activo} onReady={manejarListo3D} />
+              <Image
                 src={pasoActual.imagen}
                 alt={pasoActual.alt}
                 width={320}

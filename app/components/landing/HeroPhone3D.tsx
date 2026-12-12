@@ -10,6 +10,7 @@ import { construirModeloTelefono } from "../../../src/js/features/hero-phone/pho
 
 export interface HeroPhone3DProps {
   onReady?: () => void;
+  onFallback?: () => void;
 }
 
 interface MaterialesTelefono {
@@ -31,12 +32,15 @@ function verificarCompatibilidadWebGL(): boolean {
   }
 }
 
-export default function HeroPhone3D({ onReady }: HeroPhone3DProps) {
+export default function HeroPhone3D({ onReady, onFallback }: HeroPhone3DProps) {
   const contenedorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const contenedor = contenedorRef.current;
-    if (!contenedor || !verificarCompatibilidadWebGL()) {
+    if (!contenedor) return;
+
+    if (!verificarCompatibilidadWebGL()) {
+      onFallback?.();
       return;
     }
 
@@ -55,6 +59,7 @@ export default function HeroPhone3D({ onReady }: HeroPhone3DProps) {
         powerPreference: "high-performance",
       });
     } catch {
+      onFallback?.();
       return;
     }
 
@@ -215,7 +220,7 @@ export default function HeroPhone3D({ onReady }: HeroPhone3DProps) {
         contenedor.removeChild(renderizador.domElement);
       }
     };
-  }, [onReady]);
+  }, [onReady, onFallback]);
 
   return (
     <div

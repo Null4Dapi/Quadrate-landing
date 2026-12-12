@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Publica la página de Quadrate pe desde el repo público de Null4Dapi, con una capa en vivo (WebSocket en Cloud Run)",
   "scripts": {
-    "dev": "next dev -p 3000",
+    "dev": "next dev --turbopack -p 3000",
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
     "build:local": "node scripts/build.mjs --upstream .",

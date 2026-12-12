@@ -56,6 +56,12 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
+        <link
+          rel="preload"
+          href="/assets/app-screen-hero.webp"
+          as="image"
+          type="image/webp"
+        />
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA_INICIAL }} />
       </head>
       <body>

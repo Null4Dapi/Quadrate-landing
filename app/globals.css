@@ -121,3 +121,46 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Silueta suave del teléfono mientras inicializa WebGL (sin salto desde imagen antigua) */
+.hero__phone-skeleton {
+  width: 248px;
+  height: 500px;
+  border-radius: 42px;
+  background: linear-gradient(
+    110deg,
+    rgba(35, 18, 18, 0.06) 25%,
+    rgba(35, 18, 18, 0.11) 50%,
+    rgba(35, 18, 18, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: heroPhoneShimmer 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .hero__phone-skeleton {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+}
+
+@keyframes heroPhoneShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.hero__phone-canvas {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.hero__mockup-figure--3d-active .hero__phone-canvas {
+  opacity: 1;
+}

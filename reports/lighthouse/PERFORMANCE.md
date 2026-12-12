@@ -90,6 +90,20 @@ cargar. El hero pinta al instante en todos los dispositivos, el LCP deja de depe
 pero por encima del valor "bueno" (200 ms): es el principal riesgo de INP en el App Router. La acción con mejor
 relación costo/beneficio es revisar qué entra en el bundle inicial de `/` (`app/page.tsx` y sus componentes cliente).
 
+## Core Web Vitals en producción
+
+El App Router incluye dos SDKs de Vercel:
+
+| SDK | Estado en `quadrate-next` | Qué aporta |
+|---|---|---|
+| `@vercel/analytics` | **habilitado** (`features.webAnalytics: true`) | visitas y eventos |
+| `@vercel/speed-insights` | **inactivo**: `POST /speed-insights/toggle` responde 402, requiere plan Pro o Enterprise | Core Web Vitals reales por campo |
+
+El plan del equipo es **Hobby**, así que hoy no hay recolección de campo de Core Web Vitals: el `SpeedInsights` del layout no
+emite peticiones porque Vercel no inyecta `NEXT_PUBLIC_VERCEL_OBSERVABILITY_*`. La evidencia que sostiene este documento es
+Lighthouse CI (laboratorio, reproducible, con umbrales) más el job que corre en cada push. Si el equipo pasa a Pro, alcanza
+con volver a desplegar: el código ya está.
+
 ## Cómo reproducir
 
 ```powershell

@@ -8,7 +8,7 @@ Todos los cambios notables en este proyecto se documentan en este archivo bajo e
 
 ### Añadido
 - Evidencia de Core Web Vitals en `main`: `lighthouserc.json` con presupuestos de LCP/CLS/TBT y assertions de accesibilidad, SEO y buenas prácticas, el job `Core Web Vitals (Lighthouse CI)` en el workflow de CI y los reportes reales en `reports/lighthouse/`.
-- `@vercel/speed-insights` y `@vercel/analytics` en el App Router para recoger Core Web Vitals de producción.
+- `@vercel/speed-insights` y `@vercel/analytics` en el App Router. Web Analytics está habilitado en `quadrate-next`; Speed Insights requiere plan Pro o Enterprise y el equipo está en Hobby, así que permanece inerto.
 - Despliegue del App Router de Next.js 15 en Vercel como proyecto `quadrate-next`, separado del landing estático.
 
 ### Cambiado

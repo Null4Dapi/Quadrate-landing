@@ -67,7 +67,11 @@ npm run lighthouse                               # Lighthouse CI contra ambas su
 
 La última corrida real, con sus reportes HTML y JSON, queda en [`reports/lighthouse/`](reports/lighthouse/) junto a
 [`reports/lighthouse/PERFORMANCE.md`](reports/lighthouse/PERFORMANCE.md), que explica cómo se generó y qué mejoras quedan
-pendientes. El App Router recoge Core Web Vitals de producción con `@vercel/speed-insights` y `@vercel/analytics`.
+pendientes.
+
+El App Router incluye `@vercel/speed-insights` y `@vercel/analytics`. Web Analytics está habilitado en el proyecto
+`quadrate-next`; **Speed Insights requiere plan Pro o Enterprise** y el equipo está en Hobby, así que hoy queda inerto.
+Mientras el plan no cambie, la evidencia de rendimiento que vale es Lighthouse CI y los reportes versionados.
 
 ## Datos de demostración
 

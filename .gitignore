@@ -27,3 +27,6 @@ opencode.jsonc
 
 # Vínculo local de Vercel CLI: es por máquina y no se versiona
 .vercel
+
+# Índice local de CodeGraph
+.codegraph/

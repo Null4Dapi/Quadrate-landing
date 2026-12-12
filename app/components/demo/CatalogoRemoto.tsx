@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { DISTRITOS_DISPONIBLES } from "../../features/catalog/datos-cocheras";
 import { useCocherasQuery } from "../../features/catalog/useCocheras";
+import { aplicarAforoEnVivo, type AforoEnVivo } from "../../features/catalog/telemetria";
 import type { CocheraEnriquecida, DistritoLima } from "../../features/catalog/types";
 import { TarjetaCochera } from "./TarjetaCochera";
 
@@ -10,6 +11,7 @@ export interface CatalogoRemotoProps {
   cocheraSeleccionada: CocheraEnriquecida | null;
   onSeleccionarCochera: (cochera: CocheraEnriquecida) => void;
   cocheraActualizadaId: string | null;
+  aforoEnVivo?: Record<string, AforoEnVivo>;
 }
 
 function SkeletonTarjetaCochera() {
@@ -38,6 +40,7 @@ export function CatalogoRemoto({
   cocheraSeleccionada,
   onSeleccionarCochera,
   cocheraActualizadaId,
+  aforoEnVivo,
 }: CatalogoRemotoProps) {
   const [pagina, setPagina] = useState<number>(1);
   const [distrito, setDistrito] = useState<DistritoLima>("Todos");
@@ -207,16 +210,19 @@ export function CatalogoRemoto({
           role="region"
           aria-label="Playas de estacionamiento disponibles"
         >
-          {data.cocheras.map((cochera, idx) => (
-            <TarjetaCochera
-              key={cochera.id}
-              cochera={cochera}
-              index={idx}
-              estaSeleccionada={cocheraSeleccionada?.id === cochera.id}
-              estaActualizada={cocheraActualizadaId === cochera.id}
-              onSeleccionarCochera={onSeleccionarCochera}
-            />
-          ))}
+          {data.cocheras.map((cocheraBase, idx) => {
+            const cochera = aplicarAforoEnVivo(cocheraBase, aforoEnVivo?.[cocheraBase.id]);
+            return (
+              <TarjetaCochera
+                key={cochera.id}
+                cochera={cochera}
+                index={idx}
+                estaSeleccionada={cocheraSeleccionada?.id === cochera.id}
+                estaActualizada={cocheraActualizadaId === cochera.id}
+                onSeleccionarCochera={onSeleccionarCochera}
+              />
+            );
+          })}
         </div>
       )}
 

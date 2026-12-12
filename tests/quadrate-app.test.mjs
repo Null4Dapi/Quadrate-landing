@@ -69,6 +69,27 @@ test("el WebSocket de /demo usa ref para pausa y evita reconexiones innecesarias
   );
   assert.match(liveApp, /estaPausadoRef/);
   assert.match(liveApp, /NEXT_PUBLIC_WS_URL/);
+  assert.match(liveApp, /extraerAforoEnVivo/);
+  assert.match(liveApp, /aplicarAforoEnVivo/);
+});
+
+test("la telemetría WS usa config/destino.json como respaldo /ws-telemetria y actualiza tarjetas", () => {
+  const destino = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "config/destino.json"), "utf8")
+  );
+  const telemetria = fs.readFileSync(
+    path.join(ROOT, "app/features/catalog/telemetria.ts"),
+    "utf8"
+  );
+  const catalogo = fs.readFileSync(
+    path.join(ROOT, "app/components/demo/CatalogoRemoto.tsx"),
+    "utf8"
+  );
+  assert.match(destino.wsUrl, /^wss:\/\/.+\/ws$/);
+  assert.match(telemetria, /\/ws-telemetria/);
+  assert.match(telemetria, /destino\.json/);
+  assert.match(telemetria, /plazasDisponibles/);
+  assert.match(catalogo, /aplicarAforoEnVivo/);
 });
 
 test("el catálogo local y el hook TanStack Query están configurados con staleTime de 2 minutos", () => {

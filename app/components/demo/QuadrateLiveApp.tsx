@@ -3,6 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { DATOS_COCHERAS_INICIALES } from "../../features/catalog/datos-cocheras";
+import {
+  aplicarAforoEnVivo,
+  extraerAforoEnVivo,
+  resolverUrlWebSocket,
+  type AforoEnVivo,
+  type TelemetriaPayload,
+} from "../../features/catalog/telemetria";
 import type { CocheraEnriquecida } from "../../features/catalog/types";
 import { useAppStore } from "../../store/appStore";
 import { aplicarTemaVisualDOM } from "../../store/syncChannel";
@@ -19,15 +26,6 @@ const TelemetriaDrawerZustand = dynamic(
   () => import("./NotificacionesPanel").then((mod) => mod.TelemetriaDrawerZustand),
   { ssr: false }
 );
-
-interface TelemetriaPayload {
-  tipo?: string;
-  cocheraId?: string;
-  nombreCochera?: string;
-  timestamp?: string;
-  mensaje?: string;
-  message?: string;
-}
 
 const EVENTOS_SIMULADOS = [
   {
@@ -56,19 +54,12 @@ const EVENTOS_SIMULADOS = [
   },
 ] as const;
 
-function resolverUrlWebSocket(): string | null {
-  const configured = process.env.NEXT_PUBLIC_WS_URL?.trim();
-  if (!configured || configured.includes("api-ejemplo.quadrate.pe")) {
-    return null;
-  }
-  return configured;
-}
-
 export function QuadrateLiveApp() {
   const [cocheraSeleccionada, setCocheraSeleccionada] = useState<CocheraEnriquecida | null>(null);
   const [estadoWs, setEstadoWs] = useState<EstadoWebSocket>("conectando");
   const [cocheraActualizadaId, setCocheraActualizadaId] = useState<string | null>(null);
   const [estaPausado, setEstaPausado] = useState<boolean>(false);
+  const [aforoEnVivo, setAforoEnVivo] = useState<Record<string, AforoEnVivo>>({});
 
   const socketRef = useRef<WebSocket | null>(null);
   const estaPausadoRef = useRef<boolean>(estaPausado);
@@ -83,7 +74,7 @@ export function QuadrateLiveApp() {
     aplicarTemaVisualDOM(temaStore);
   }, [temaStore]);
 
-  const wsUrl = resolverUrlWebSocket();
+  const wsUrl = resolverUrlWebSocket(process.env.NEXT_PUBLIC_WS_URL);
 
   useEffect(() => {
     if (!wsUrl) {
@@ -95,10 +86,32 @@ export function QuadrateLiveApp() {
     let ws: WebSocket | null = null;
     let reconexionTimer: ReturnType<typeof setTimeout> | null = null;
     let highlightTimer: ReturnType<typeof setTimeout> | null = null;
+    let segundoPlanoTimer: ReturnType<typeof setTimeout> | null = null;
     let intentos = 0;
 
+    const limpiarTimers = () => {
+      if (reconexionTimer) {
+        clearTimeout(reconexionTimer);
+        reconexionTimer = null;
+      }
+      if (segundoPlanoTimer) {
+        clearTimeout(segundoPlanoTimer);
+        segundoPlanoTimer = null;
+      }
+    };
+
     const conectarWebSocket = () => {
-      if (!activo) return;
+      if (!activo || document.hidden) return;
+      if (
+        socketRef.current &&
+        (socketRef.current.readyState === WebSocket.OPEN ||
+          socketRef.current.readyState === WebSocket.CONNECTING)
+      ) {
+        return;
+      }
+
+      setEstadoWs(intentos > 0 ? "reconectando" : "conectando");
+
       try {
         ws = new WebSocket(wsUrl);
         socketRef.current = ws;
@@ -114,22 +127,31 @@ export function QuadrateLiveApp() {
 
           try {
             const dato = JSON.parse(evento.data) as TelemetriaPayload;
-            const idItem = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            const aforo = dato.cocheraId ? extraerAforoEnVivo(dato) : null;
 
-            useAppStore.getState().addNotification({
-              id: idItem,
-              tipo: dato.tipo || "operativo",
-              nombreCochera: dato.nombreCochera || "",
-              timestamp: dato.timestamp || new Date().toLocaleTimeString("es-PE"),
-              message: String(
-                dato.mensaje ||
-                  dato.message ||
-                  `Evento operativo: Cochera ${dato.cocheraId || "Lima"}`
-              ),
-              createdAt: new Date().toISOString(),
-            });
+            if (dato.cocheraId && aforo) {
+              const id = dato.cocheraId;
+              setAforoEnVivo((prev) => ({ ...prev, [id]: aforo }));
+            }
 
-            if (dato.cocheraId) {
+            const esSincronizacionInicial = dato.tipo === "conexion" && Boolean(dato.cocheraId);
+            if (!esSincronizacionInicial) {
+              const idItem = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+              useAppStore.getState().addNotification({
+                id: idItem,
+                tipo: dato.tipo || "operativo",
+                nombreCochera: dato.nombreCochera || "",
+                timestamp: dato.timestamp || new Date().toLocaleTimeString("es-PE"),
+                message: String(
+                  dato.mensaje ||
+                    dato.message ||
+                    `Evento operativo: Cochera ${dato.cocheraId || "Lima"}`
+                ),
+                createdAt: new Date().toISOString(),
+              });
+            }
+
+            if (dato.cocheraId && dato.tipo !== "conexion") {
               setCocheraActualizadaId(dato.cocheraId);
               if (highlightTimer) clearTimeout(highlightTimer);
               highlightTimer = setTimeout(() => setCocheraActualizadaId(null), 2500);
@@ -139,8 +161,38 @@ export function QuadrateLiveApp() {
           }
         };
 
-        ws.onclose = () => {
+        ws.onclose = (evento: CloseEvent) => {
+          if (socketRef.current === ws) {
+            socketRef.current = null;
+          }
           if (!activo) return;
+
+          if (evento.code === 4002 || document.hidden) {
+            setEstadoWs("desconectado");
+            return;
+          }
+
+          if (evento.code === 1008) {
+            setEstadoWs("desconectado");
+            useAppStore.getState().addNotification({
+              id: `${Date.now()}-ws-1008`,
+              tipo: "operativo",
+              nombreCochera: "Cloud Run WS",
+              timestamp: new Date().toLocaleTimeString("es-PE"),
+              message:
+                "Conexión rechazada por origen (código 1008): autorizá este dominio en ALLOWED_ORIGINS.",
+              createdAt: new Date().toISOString(),
+            });
+            return;
+          }
+
+          if (evento.code === 4000) {
+            intentos = 0;
+            setEstadoWs("reconectando");
+            reconexionTimer = setTimeout(conectarWebSocket, 1000);
+            return;
+          }
+
           if (intentos < 3) {
             intentos += 1;
             setEstadoWs("reconectando");
@@ -160,11 +212,34 @@ export function QuadrateLiveApp() {
       }
     };
 
+    const manejarVisibilidad = () => {
+      if (!activo) return;
+      if (document.hidden) {
+        if (segundoPlanoTimer) clearTimeout(segundoPlanoTimer);
+        segundoPlanoTimer = setTimeout(() => {
+          if (document.hidden && socketRef.current && socketRef.current.readyState <= WebSocket.OPEN) {
+            socketRef.current.close(4002, "segundo plano");
+          }
+        }, 60_000);
+      } else {
+        if (segundoPlanoTimer) {
+          clearTimeout(segundoPlanoTimer);
+          segundoPlanoTimer = null;
+        }
+        if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
+          intentos = 0;
+          conectarWebSocket();
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", manejarVisibilidad);
     conectarWebSocket();
 
     return () => {
       activo = false;
-      if (reconexionTimer) clearTimeout(reconexionTimer);
+      document.removeEventListener("visibilitychange", manejarVisibilidad);
+      limpiarTimers();
       if (highlightTimer) clearTimeout(highlightTimer);
       if (ws) {
         ws.onclose = null;
@@ -204,6 +279,10 @@ export function QuadrateLiveApp() {
     window.setTimeout(() => setCocheraActualizadaId(null), 2500);
   };
 
+  const cocheraSeleccionadaActiva = cocheraSeleccionada
+    ? aplicarAforoEnVivo(cocheraSeleccionada, aforoEnVivo[cocheraSeleccionada.id])
+    : null;
+
   return (
     <>
       <ToastNotificacionZustand />
@@ -221,18 +300,19 @@ export function QuadrateLiveApp() {
           />
         }
         panelDetalle={
-          cocheraSeleccionada && (
+          cocheraSeleccionadaActiva && (
             <SimuladorReserva
-              cochera={cocheraSeleccionada}
+              cochera={cocheraSeleccionadaActiva}
               onCerrar={() => setCocheraSeleccionada(null)}
             />
           )
         }
       >
         <CatalogoRemoto
-          cocheraSeleccionada={cocheraSeleccionada}
+          cocheraSeleccionada={cocheraSeleccionadaActiva}
           onSeleccionarCochera={(cochera) => setCocheraSeleccionada(cochera)}
           cocheraActualizadaId={cocheraActualizadaId}
+          aforoEnVivo={aforoEnVivo}
         />
       </ContenedorLive>
     </>

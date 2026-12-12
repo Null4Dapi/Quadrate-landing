@@ -18,3 +18,9 @@ docs/
 .agents/
 AGENTS.md
 odd/
+
+# Artefactos efímeros de Lighthouse CI (los publica el workflow como artifact)
+reports/lighthouse/ci/
+.lighthouseci/
+.atl/
+opencode.jsonc

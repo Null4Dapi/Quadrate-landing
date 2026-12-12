@@ -20,8 +20,8 @@ const MARCA = "<!-- quadrate-live -->";
 // Lo que no es parte del sitio publicado (mismo criterio que el firebase.json original de Quadrate).
 const EXCLUIDOS = [
   /^\.[^/]+(\/|$)/,
-  /^(docs|odd|scripts|service|tests|config|overlay|dist|node_modules)(\/|$)/,
-  /^(package\.json|package-lock\.json|skills-lock\.json|AGENTS\.md|CHANGELOG\.md|README\.md|firebase\.json|\.firebaserc|tsconfig\.json)$/,
+  /^(app|docs|odd|reports|scripts|service|tests|config|overlay|dist|node_modules)(\/|$)/,
+  /^(package\.json|package-lock\.json|skills-lock\.json|AGENTS\.md|CHANGELOG\.md|README\.md|firebase\.json|\.firebaserc|tsconfig\.json|vercel\.json|lighthouserc\.json|opencode\.jsonc?)$/,
   /\.(md|jsx|tsx?)$/,
   /(^|\/)babel\.min\.js$/,
   /(^|\/)\.[^/]+$/

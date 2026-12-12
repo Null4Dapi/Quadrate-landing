@@ -42,13 +42,26 @@ test("excluye lo que no es parte del sitio", () => {
   for (const ruta of ["index.html", "src/js/main.js", "src/assets/logo.webp", "src/css/main.css"]) assert.ok(!esExcluido(ruta), ruta);
 });
 
+test("no publica el App Router de Next.js dentro de dist", () => {
+  for (const ruta of ["app", "app/globals.css", "app/page.tsx", "app/about/page.tsx", "app/components/TarjetaCochera.tsx"]) {
+    assert.ok(esExcluido(ruta), ruta);
+  }
+  // config del repo que no debe viajar al sitio publicado
+  for (const ruta of ["vercel.json", "lighthouserc.json", "opencode.jsonc", "reports/lighthouse/PERFORMANCE.md"]) {
+    assert.ok(esExcluido(ruta), ruta);
+  }
+  // un archivo del landing que empieza con "app" no debe confundirse con la carpeta app/
+  for (const ruta of ["src/js/app.js", "src/css/app.css", "aplicacion.html"]) assert.ok(!esExcluido(ruta), ruta);
+});
+
 test("ensamblar copia el repo, agrega /live y escribe el marcador", () => {
-  const upstream = repoFalso();
+  const upstream = repoFalso({ "app/globals.css": "body{}", "app/page.tsx": "export default () => null" });
   const salida = join(mkdtempSync(join(tmpdir(), "q-out-")), "dist");
   const r = ensamblar({ upstream, salida, destino: DESTINO, sha: "a".repeat(40) });
   assert.ok(r.ok);
   assert.ok(existsSync(join(salida, "src/js/main.js")));
   assert.ok(!existsSync(join(salida, "README.md")) && !existsSync(join(salida, ".devcontainer")) && !existsSync(join(salida, "docs")));
+  assert.ok(!existsSync(join(salida, "app")), "el App Router de Next.js no debe publicarse");
   assert.match(readFileSync(join(salida, "index.html"), "utf8"), /\/live\/live\.js/);
   assert.match(readFileSync(join(salida, "live/config.js"), "utf8"), /wss:\/\/live\.example\/ws/);
   const marcador = JSON.parse(readFileSync(join(salida, "upstream.json"), "utf8"));

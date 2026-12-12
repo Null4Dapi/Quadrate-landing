@@ -70,6 +70,11 @@ Evidencia de que el número depende del camino de render:
 |---|---|---|---|
 | Headless sin WebGL (CI, este reporte) | 5.2 s | 60 ms | 80 |
 | Headless con WebGL por software (`--use-gl=swiftshader`) | 1.8 s | 120 640 ms | 58 |
+| Runner de GitHub Actions (run `48932611728`) | sin warning (≤ 4 s) | — | por debajo de 0.75 → `warn` |
+
+Las tres filas describen el mismo código: el runner de CI obtiene WebGL por software, así que pinta el canvas (LCP sano) pero
+paga el costo de rasterizar three.js en CPU y la categoría de performance cae. En local, sin WebGL, ocurre lo contrario.
+Esa inestabilidad es la razón por la que el landing usa `warn` y no `error` en performance y LCP.
 
 El segundo escenario no es representativo de un celular real (rasteriza three.js en CPU), pero confirma el diagnóstico:
 el LCP no lo determina la red, lo determina **qué elemento termina pintando el hero**.

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Link from "next/link";
 import "./globals.css";
 
@@ -53,6 +55,9 @@ export default function RootLayout({
             </p>
           </div>
         </footer>
+
+        <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );

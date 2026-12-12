@@ -6,9 +6,18 @@ Todos los cambios notables en este proyecto se documentan en este archivo bajo e
 
 ## [Unreleased]
 
+### Añadido
+- Evidencia de Core Web Vitals en `main`: `lighthouserc.json` con presupuestos de LCP/CLS/TBT y assertions de accesibilidad, SEO y buenas prácticas, el job `Core Web Vitals (Lighthouse CI)` en el workflow de CI y los reportes reales en `reports/lighthouse/`.
+- `@vercel/speed-insights` y `@vercel/analytics` en el App Router para recoger Core Web Vitals de producción.
+- Despliegue del App Router de Next.js 15 en Vercel como proyecto `quadrate-next`, separado del landing estático.
+
 ### Cambiado
+- `vercel.json` deja de forzar el build estático: el landing conserva `npm run build:local` y `dist` en la configuración de su proyecto de Vercel, y el App Router compila como Next.js.
 - Centralizada la documentación técnica en `docs/`: `DESIGN.md` y un nuevo `ARCHITECTURE.md` que incorpora los presupuestos de rendimiento recuperados.
 - Actualizadas las instrucciones de agentes y el índice del proyecto para reflejar las nuevas rutas.
+
+### Corregido
+- `scripts/build.mjs` ya no publica el App Router de Next.js (`app/`) dentro de `dist/`, y excluye `vercel.json`, `lighthouserc.json` y `reports/` del sitio publicado.
 
 ## [0.0.1] - 2026-10-03
 

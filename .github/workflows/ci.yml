@@ -35,3 +35,58 @@ jobs:
 
       - name: Verificar compilación TypeScript y Next.js 15 App Router
         run: npx next build
+
+  rendimiento:
+    name: Core Web Vitals (Lighthouse CI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Construir landing estático (dist)
+        run: npm run build:local
+
+      - name: Construir App Router de Next.js
+        run: npx next build
+
+      - name: Servir landing estático en :3000
+        run: |
+          (setsid nohup python3 -m http.server 3000 --directory dist > /tmp/landing.log 2>&1 &)
+
+      - name: Servir App Router de Next.js en :3100
+        run: |
+          (setsid nohup npx next start -p 3100 > /tmp/next.log 2>&1 &)
+
+      - name: Esperar a que ambos servidores respondan
+        run: |
+          for intento in $(seq 1 30); do
+            if curl -sf -o /dev/null http://localhost:3000/ && curl -sf -o /dev/null http://localhost:3100/; then
+              echo "Ambos servidores responden (intento $intento)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Los servidores no respondieron a tiempo"
+          cat /tmp/landing.log /tmp/next.log || true
+          exit 1
+
+      - name: Ejecutar Lighthouse CI (assertions de CWV y accesibilidad)
+        run: npx lhci autorun
+
+      - name: Publicar reportes de Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: reports/lighthouse/ci
+          if-no-files-found: warn

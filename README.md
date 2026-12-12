@@ -32,6 +32,43 @@ cd service; python -m venv .venv; .venv\Scripts\pip install -r requirements-dev.
 node scripts/build.mjs                                        # clona el repo público y arma dist/ (aplica las guardas)
 ```
 
+## Superficies del proyecto
+
+El repositorio tiene tres superficies y cada una se sirve distinto. Confundirlas es el error más caro de este proyecto.
+
+| Superficie | Código | Cómo se sirve |
+|---|---|---|
+| Landing estático | `index.html`, `src/css/`, `src/js/`, `overlay/` | `npm run build:local` arma `dist/` → Firebase Hosting (`quadratepe`) y proyecto Vercel **`quadrate-landing`** |
+| App Router de Next.js 15 | `app/`, `src/js/react/` | Proyecto Vercel **`quadrate-next`** (`next build`) |
+| Demo aislada | `demo.html` | Viaja dentro de `dist/` con el landing |
+
+```powershell
+npm start          # sirve dist/ (landing real) en http://localhost:3000
+npm run dev        # sirve el App Router de Next.js en http://localhost:3000
+npm run build:local # arma dist/ con la capa en vivo inyectada
+npx next build      # compila y verifica el App Router
+```
+
+`dist/` nunca incluye `app/`: el App Router es una superficie aparte y no debe publicarse dentro del landing.
+
+## Core Web Vitals y Lighthouse
+
+Los umbrales viven en [`lighthouserc.json`](lighthouserc.json) y el job `Core Web Vitals (Lighthouse CI)` de
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) los hace cumplir en cada push y pull request. Se miden las dos
+superficies: el landing en `:3000` y el App Router en `:3100`.
+
+```powershell
+npm run build:local
+npx next build
+npm start                                        # :3000
+npx next start -p 3100                           # :3100 en otra terminal
+npm run lighthouse                               # Lighthouse CI contra ambas superficies
+```
+
+La última corrida real, con sus reportes HTML y JSON, queda en [`reports/lighthouse/`](reports/lighthouse/) junto a
+[`reports/lighthouse/PERFORMANCE.md`](reports/lighthouse/PERFORMANCE.md), que explica cómo se generó y qué mejoras quedan
+pendientes. El App Router recoge Core Web Vitals de producción con `@vercel/speed-insights` y `@vercel/analytics`.
+
 ## Datos de demostración
 
 La disponibilidad de cocheras es **simulada** (determinista en el tiempo, sin base de datos). El asistente lo dice cada vez.

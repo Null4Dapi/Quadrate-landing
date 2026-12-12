@@ -1,0 +1,100 @@
+# Rendimiento y Core Web Vitals
+
+Evidencia reproducible de rendimiento del proyecto. Los umbrales que hacen fallar el CI están en
+[`lighthouserc.json`](../../lighthouserc.json); este documento explica qué se midió, con qué números y qué queda pendiente.
+
+## Qué se mide
+
+| Superficie | URL medida | Cómo se sirve |
+|---|---|---|
+| Landing estático | `http://localhost:3000/` | `npm run build:local` + `npm start` |
+| App Router de Next.js 15 | `http://localhost:3100/` | `npx next build` + `npx next start -p 3100` |
+
+Configuración de Lighthouse: preset **mobile** por defecto (CPU 4×, red 1.6 Mbps), las cuatro categorías
+(`performance`, `accessibility`, `best-practices`, `seo`) y Chrome headless sin GPU. Es el escenario móvil real del
+producto: la página se vende como app web progresiva de celular.
+
+Los reportes de esta carpeta son una corrida representativa:
+
+- [`landing.report.html`](landing.report.html) / [`landing.report.json`](landing.report.json)
+- [`app-router.report.html`](app-router.report.html) / [`app-router.report.json`](app-router.report.json)
+
+## Resultados de la última corrida
+
+| Métrica | Landing | App Router | Umbral "bueno" |
+|---|---|---|---|
+| Performance | **80** | **88** | ≥ 90 |
+| Accessibility | **90** | **91** | ≥ 90 |
+| Best Practices | **96** | **96** | ≥ 90 |
+| SEO | **100** | **100** | ≥ 90 |
+| First Contentful Paint | 1.8 s | 0.9 s | ≤ 1.8 s |
+| Largest Contentful Paint | **5.2 s** | **0.9 s** | ≤ 2.5 s |
+| Total Blocking Time | 60 ms | **470 ms** | ≤ 200 ms |
+| Cumulative Layout Shift | **0** | **0** | ≤ 0.1 |
+
+En CI se ejecutan **3 corridas por URL** y las assertions se evalúan sobre el resultado agregado, para no depender de
+una sola medición ruidosa.
+
+## Umbrales que bloquean el CI
+
+Job `Core Web Vitals (Lighthouse CI)` en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml):
+
+| Assertion | Landing | App Router |
+|---|---|---|
+| `categories:performance` | `warn` ≥ 0.75 | `error` ≥ 0.85 |
+| `categories:accessibility` | `error` ≥ 0.85 | `error` ≥ 0.85 |
+| `categories:best-practices` | `error` ≥ 0.90 | `error` ≥ 0.90 |
+| `categories:seo` | `error` ≥ 0.90 | `error` ≥ 0.90 |
+| `largest-contentful-paint` | `warn` ≤ 4000 ms | `error` ≤ 2500 ms |
+| `cumulative-layout-shift` | `error` ≤ 0.1 | `error` ≤ 0.1 |
+| `total-blocking-time` | — | `error` ≤ 600 ms |
+
+El landing usa `warn` en performance y LCP a propósito, por el hallazgo de la sección siguiente: en Chrome headless sin
+GPU el hero cae en su camino de respaldo y el LCP no representa lo que ve un celular con WebGL. Convertirlo en `error`
+haría que el CI mida un artefacto del runner, no el producto. La accesibilidad, las buenas prácticas y el SEO del landing
+sí bloquean, porque son deterministas.
+
+## Hallazgo abierto: LCP del hero del landing
+
+**Síntoma.** El LCP del landing es de 5.2 s y el elemento medido es
+`img.hero__mockup-image` (`src/assets/mockup-iphone-lado.webp`, 128 KB).
+
+**Causa.** En `index.html` el mockup estático vive dentro de `<noscript>`. Cuando el navegador soporta WebGL, el hero se
+dibuja con un canvas 3D procedural; cuando no lo soporta, `src/js/features/hero-phone/phone-controller.js` **inyecta** la
+imagen con JavaScript después de cargar el módulo. En un dispositivo sin GPU —el caso de Chrome headless en CI— el
+elemento de LCP no existe hasta que corre el JS, y recién ahí arranca su descarga.
+
+Evidencia de que el número depende del camino de render:
+
+| Escenario | LCP | TBT | Performance |
+|---|---|---|---|
+| Headless sin WebGL (CI, este reporte) | 5.2 s | 60 ms | 80 |
+| Headless con WebGL por software (`--use-gl=swiftshader`) | 1.8 s | 120 640 ms | 58 |
+
+El segundo escenario no es representativo de un celular real (rasteriza three.js en CPU), pero confirma el diagnóstico:
+el LCP no lo determina la red, lo determina **qué elemento termina pintando el hero**.
+
+**Mejora recomendada (no aplicada).** Sacar el `<img>` del `<noscript>`, dejarlo en el `<figure>` como elemento
+inmediato —con `fetchpriority="high"` y `<link rel="preload">`— y dejar que el canvas 3D lo cubra cuando termine de
+cargar. El hero pinta al instante en todos los dispositivos, el LCP deja de depender del JS y el `img` inyectado por
+`phone-controller.js` se vuelve innecesario. No se aplicó para no cambiar el diseño del hero sin aprobación de producto.
+
+## Hallazgo abierto: TBT del App Router
+
+`Total Blocking Time` es de 470 ms con 107 kB de First Load JS. Está por debajo del umbral que bloquea el CI (600 ms),
+pero por encima del valor "bueno" (200 ms): es el principal riesgo de INP en el App Router. La acción con mejor
+relación costo/beneficio es revisar qué entra en el bundle inicial de `/` (`app/page.tsx` y sus componentes cliente).
+
+## Cómo reproducir
+
+```powershell
+npm ci
+npm run build:local
+npx next build
+npm start                        # terminal 1: landing en :3000
+npx next start -p 3100           # terminal 2: App Router en :3100
+npm run lighthouse               # terminal 3: 3 corridas por URL + assertions
+```
+
+`npm run lighthouse` es `lhci autorun`; los reportes de esa corrida quedan en `reports/lighthouse/ci/`, que no se versiona
+(el workflow los publica como artifact descargable).

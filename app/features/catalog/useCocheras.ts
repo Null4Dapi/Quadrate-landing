@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { getCocherasCatalogo, getExperiences } from "./api";
+import { getCocherasCatalogo, getCocherasLocales, getExperiences } from "./api";
 import type { CatalogoFiltros } from "./types";
 
 /** Tiempo de frescura en memoria: 2 minutos (120,000 ms). */
@@ -15,6 +15,7 @@ export function useCocherasQuery({
   return useQuery({
     queryKey: ["cocheras-catalogo", { pagina, distrito, busqueda }] as const,
     queryFn: () => getCocherasCatalogo({ pagina, distrito, busqueda }),
+    placeholderData: () => getCocherasLocales({ pagina, distrito, busqueda }),
     staleTime: TIEMPO_FRESCURA_CACHE_MS,
   });
 }

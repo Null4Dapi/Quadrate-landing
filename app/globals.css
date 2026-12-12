@@ -1,15 +1,8 @@
 /**
  * Quadrate pe — Hoja de estilos global para Next.js 15 App Router
  * Reutiliza el sistema editorial real (Satoshi + variables.css + módulos BEM).
+ * Nota CSS: todos los @import preceden a @font-face para compatibilidad estricta con Turbopack.
  */
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("/assets/fonts/Satoshi-Variable.woff2") format("woff2");
-  font-weight: 300 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 @import "../src/css/variables.css";
 @import "../src/css/reset.css";
@@ -25,7 +18,15 @@
 @import "../src/css/components/waitlist.css";
 @import "../src/css/components/footer.css";
 
-/* Estilos editoriales para /about y /demo (alineados a variables.css) */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/assets/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Estilos editoriales para /about */
 .about-editorial {
   max-width: var(--container-max-width);
   margin: 0 auto;
@@ -112,7 +113,7 @@
   margin-top: var(--space-2);
 }
 
-/* Transición LCP → 3D en el Hero: oculta suavemente el fallback cuando WebGL está listo */
+/* Transición LCP -> 3D en el Hero */
 .hero__mockup-image {
   transition: opacity 0.25s ease;
 }
@@ -122,7 +123,7 @@
   pointer-events: none;
 }
 
-/* Silueta suave del teléfono mientras inicializa WebGL (sin salto desde imagen antigua) */
+/* Silueta suave del teléfono mientras inicializa WebGL */
 .hero__phone-skeleton {
   width: 248px;
   height: 500px;

@@ -104,8 +104,8 @@ export function crearTexturaMetalCepillado(THREE) {
  */
 export function crearTexturaVidrioTrasero(THREE, colorHexFondo, colorTextoLogo) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 2048;
+  canvas.width = 256;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d");
 
   const color = new THREE.Color(colorHexFondo);
@@ -113,8 +113,8 @@ export function crearTexturaVidrioTrasero(THREE, colorHexFondo, colorTextoLogo) 
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.save();
-  ctx.translate(512, 1020);
-  ctx.scale(2.15, 2.15);
+  ctx.translate(128, 255);
+  ctx.scale(0.54, 0.54);
   ctx.fillStyle = colorTextoLogo;
 
   ctx.beginPath();
@@ -158,8 +158,8 @@ export function crearTexturaVidrioTrasero(THREE, colorHexFondo, colorTextoLogo) 
  */
 export function crearTexturaPantalla(THREE, rutaImagen = "src/assets/app-screen-hero.webp") {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 2048;
+  canvas.width = 256;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";

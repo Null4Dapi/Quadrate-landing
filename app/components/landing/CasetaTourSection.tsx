@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 
@@ -42,9 +42,31 @@ const PASOS_CASETA: readonly PasoCaseta[] = [
 export function CasetaTourSection() {
   const [activo, setActivo] = useState(0);
   const [pausado, setPausado] = useState(false);
+  const [cercaDelViewport, setCercaDelViewport] = useState(false);
   const [activo3D, setActivo3D] = useState(false);
+  const seccionRef = useRef<HTMLElement | null>(null);
 
   const manejarListo3D = useCallback(() => setActivo3D(true), []);
+
+  // Difiere la inicialización del segundo contexto WebGL hasta que el usuario se acerque a esta sección.
+  useEffect(() => {
+    const el = seccionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setCercaDelViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setCercaDelViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "320px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (pausado) return;
@@ -64,7 +86,12 @@ export function CasetaTourSection() {
   const pasoActual = PASOS_CASETA[activo];
 
   return (
-    <section id="como-funciona" className="caseta-section" aria-labelledby="como-funciona-titulo">
+    <section
+      ref={seccionRef}
+      id="como-funciona"
+      className="caseta-section"
+      aria-labelledby="como-funciona-titulo"
+    >
       <div className="caseta">
         <div className="caseta__grid">
           <div className="caseta__content">
@@ -104,7 +131,9 @@ export function CasetaTourSection() {
               className={`caseta__figure${activo3D ? " caseta__figure--3d-active" : ""}`}
               id="caseta-figure"
             >
-              <CasetaPhone3D pasoActivo={activo} onReady={manejarListo3D} />
+              {cercaDelViewport && (
+                <CasetaPhone3D pasoActivo={activo} onReady={manejarListo3D} />
+              )}
               <Image
                 src={pasoActual.imagen}
                 alt={pasoActual.alt}

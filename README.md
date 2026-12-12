@@ -1,79 +1,51 @@
-# quadrate-publisher
+# Quadrate pe
 
-Publica la página de **Quadrate pe** (repo público [Null4Dapi/Quadrate-landing](https://github.com/Null4Dapi/Quadrate-landing))
-en Firebase Hosting (`quadratepe`) y le agrega una **capa en vivo** servida por Cloud Run: WebSocket con disponibilidad de
-cocheras y un asistente con respuesta en streaming. El repo público no se modifica ni se copia a mano: cada hora se vuelve
-a clonar y, si cambió, se publica solo.
+App web progresiva para conectar conductores con playas de estacionamiento independientes en Lima Metropolitana: garita digital con QR/PIN, aforo en vivo, tarifas transparentes por fracción y simulador de reserva dinámica por ETA.
 
-```
-Null4Dapi/Quadrate-landing ──(cada hora, GitHub Actions)──► guardas ► capa en vivo ► Firebase Hosting (quadratepe)
-                                                                                         │
-navegador ◄── página estática ─────────────────────────────────────────────────────────┘
-    │
-    └── wss://quadrate-live-….run.app/ws            chat en streaming
-        wss://quadrate-live-….run.app/ws-telemetria disponibilidad en vivo para la demo (/demo.html) de la propia página
-```
+## Arquitectura (Next.js 15 App Router)
 
-| Carpeta | Qué es |
-|---|---|
-| `scripts/` | `cambios` (¿hay algo nuevo?), `build` (arma `dist/`), `guardas` (seguridad), `verificar` (post-publicación) |
-| `overlay/` | `live.js/css` (asistente), `shim-ws.js` (redirige la demo al servicio) — se inyectan, no tocan el código de la página |
-| `service/` | Cloud Run `quadrate-live` (FastAPI): `/ws`, `/ws-telemetria`, `/v1/chat`, `/v1/aforo`, `/salud` |
-| `config/destino.json` | repo de origen, sitio de Firebase, URLs del servicio, hosts externos permitidos |
-| `.github/workflows/publicar.yml` | automatización (cron cada hora, manual y al cambiar este repo) |
-
-Detalles de seguridad, costos y operación: [`docs/OPERACION.md`](docs/OPERACION.md).
-
-## Desarrollo
-
-```powershell
-node --test tests/*.test.mjs                                  # generador y guardas
-cd service; python -m venv .venv; .venv\Scripts\pip install -r requirements-dev.txt; .venv\Scripts\python -m pytest
-node scripts/build.mjs                                        # clona el repo público y arma dist/ (aplica las guardas)
-```
-
-## Superficies del proyecto
-
-El repositorio tiene tres superficies y cada una se sirve distinto. Confundirlas es el error más caro de este proyecto.
-
-| Superficie | Código | Cómo se sirve |
+| Ruta | Descripción | Tecnologías clave |
 |---|---|---|
-| Landing estático | `index.html`, `src/css/`, `src/js/`, `overlay/` | `npm run build:local` arma `dist/` → Firebase Hosting (`quadratepe`) y proyecto Vercel **`quadrate-landing`** |
-| App Router de Next.js 15 | `app/`, `src/js/react/` | Proyecto Vercel **`quadrate-next`** (`next build`) |
-| Demo aislada | `demo.html` | Viaja dentro de `dist/` con el landing |
+| `/` | Landing editorial de Quadrate pe (Hero con iPhone 3D interactivo, 4 módulos, Tour interactivo de Caseta 3D, Tarifas apilables, Testimonios, Lista de espera) | Server Components, `next/image` (AVIF/WebP), `next/dynamic` (`ssr: false`) para Three.js |
+| `/demo` | Plataforma en vivo de playas de estacionamiento en Lima | TypeScript, TanStack Query (`staleTime: 2m`, `placeholderData`), Zustand (`persist` + `partialize`), `BroadcastChannel`, WebSocket, Framer Motion (`prefers-reduced-motion`) |
+| `/about` | Información del proyecto y equipo (Grupo 04 — Ingeniería de Software) | Server Component, Metadata API |
 
-```powershell
-npm start          # sirve dist/ (landing real) en http://localhost:3000
-npm run dev        # sirve el App Router de Next.js en http://localhost:3000
-npm run build:local # arma dist/ con la capa en vivo inyectada
-npx next build      # compila y verifica el App Router
+> El microservicio opcional en FastAPI (`service/`) provee `/salud`, `/v1/aforo`, `/ws` y `/ws-telemetria` cuando se despliega en Cloud Run.
+
+## Inicio rápido local
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
 ```
 
-`dist/` nunca incluye `app/`: el App Router es una superficie aparte y no debe publicarse dentro del landing.
+Abre `http://localhost:3000`, `http://localhost:3000/demo` y `http://localhost:3000/about`.
 
-## Core Web Vitals y Lighthouse
+### Variables de entorno (`.env.local` y Vercel)
 
-Los umbrales viven en [`lighthouserc.json`](lighthouserc.json) y el job `Core Web Vitals (Lighthouse CI)` de
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) los hace cumplir en cada push y pull request. Se miden las dos
-superficies: el landing en `:3000` y el App Router en `:3100`.
+Nunca subas `.env.local` al repositorio. Configura estas variables en Vercel (**Settings → Environment Variables**) para *Preview* y *Production*:
 
-```powershell
-npm run build:local
-npx next build
-npm start                                        # :3000
-npx next start -p 3100                           # :3100 en otra terminal
-npm run lighthouse                               # Lighthouse CI contra ambas superficies
+| Variable | Uso |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | URL canónica para `metadataBase` y OpenGraph |
+| `NEXT_PUBLIC_API_URL` | Endpoint base opcional de la API REST (`/v1/aforo`) |
+| `NEXT_PUBLIC_WS_URL` | Endpoint WebSocket opcional de telemetría en vivo |
+
+## Scripts disponibles
+
+```bash
+npm run dev         # Servidor de desarrollo con Turbopack
+npm run lint        # ESLint (next/core-web-vitals + TypeScript)
+npm run typecheck   # Verificación estricta de tipos (tsc --noEmit)
+npm test            # Pruebas unitarias de arquitectura y contratos
+npm run build       # Build optimizado de producción
+npm start           # Servidor de producción local
+npm run lighthouse  # Auditoría Lighthouse CI sobre / y /demo
 ```
 
-La última corrida real, con sus reportes HTML y JSON, queda en [`reports/lighthouse/`](reports/lighthouse/) junto a
-[`reports/lighthouse/PERFORMANCE.md`](reports/lighthouse/PERFORMANCE.md), que explica cómo se generó y qué mejoras quedan
-pendientes.
+## Flujo de despliegue y CI/CD
 
-El App Router incluye `@vercel/speed-insights` y `@vercel/analytics`. Web Analytics está habilitado en el proyecto
-`quadrate-next`; **Speed Insights requiere plan Pro o Enterprise** y el equipo está en Hobby, así que hoy queda inerto.
-Mientras el plan no cambie, la evidencia de rendimiento que vale es Lighthouse CI y los reportes versionados.
-
-## Datos de demostración
-
-La disponibilidad de cocheras es **simulada** (determinista en el tiempo, sin base de datos). El asistente lo dice cada vez.
-El chat responde con preguntas frecuentes locales (sin IA ni claves) y solo afirma lo que la página publica.
+1. **Ramas y Pull Requests:** cada cambio entra por rama dedicada (`branch → PR → Preview en Vercel → merge a main`).
+2. **GitHub Actions (`.github/workflows/ci.yml`):** ejecuta automáticamente `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y **Lighthouse CI** contra `/` y `/demo`.
+3. **Evidencia de rendimiento:** ver [`reports/lighthouse/PERFORMANCE.md`](reports/lighthouse/PERFORMANCE.md) y [`lighthouserc.json`](lighthouserc.json).

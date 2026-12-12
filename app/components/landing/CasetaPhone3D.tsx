@@ -5,8 +5,8 @@ import * as THREE from "three";
 import {
   crearMapaEntornoEstudio,
   crearMaterialesTelefono,
-} from "../../../src/js/features/hero-phone/phone-materials.js";
-import { construirModeloTelefono } from "../../../src/js/features/hero-phone/phone-geometry.js";
+} from "../../lib/three/phone-materials.js";
+import { construirModeloTelefono } from "../../lib/three/phone-geometry.js";
 
 const PANTALLAS_CASETA_3D = [
   "/assets/app-screen-checkin.webp",

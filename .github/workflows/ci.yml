@@ -2,7 +2,7 @@ name: CI Quadrate Frontend
 
 on:
   push:
-    branches: [main, semana-12, semana-13]
+    branches: [main, refactor/base-nextjs-landing, feat/demo-ts-estado-ws, perf/optimizacion-cwv, chore/ci-lint-readme]
   pull_request:
     branches: [main]
 
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verificar-calidad:
-    name: Pruebas, Guardas y Build
+    name: Lint, Typecheck, Tests y Build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,19 +27,23 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Ejecutar pruebas unitarias y guardas de seguridad
+      - name: Ejecutar ESLint
+        run: npm run lint
+
+      - name: Verificar tipos TypeScript
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas unitarias
         run: npm test
 
-      - name: Construir sitio estático de producción (dist)
-        run: npm run build:local
-
-      - name: Verificar compilación TypeScript y Next.js 15 App Router
-        run: npx next build
+      - name: Compilar Next.js 15 App Router
+        run: npm run build
 
   rendimiento:
     name: Core Web Vitals (Lighthouse CI)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    needs: verificar-calidad
     steps:
       - name: Descargar código fuente
         uses: actions/checkout@v4
@@ -53,34 +57,27 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Construir landing estático (dist)
-        run: npm run build:local
+      - name: Compilar aplicación de producción
+        run: npm run build
 
-      - name: Construir App Router de Next.js
-        run: npx next build
-
-      - name: Servir landing estático en :3000
+      - name: Servir Next.js 15 en :3000
         run: |
-          (setsid nohup python3 -m http.server 3000 --directory dist > /tmp/landing.log 2>&1 &)
+          (setsid nohup npx next start -p 3000 > /tmp/next.log 2>&1 &)
 
-      - name: Servir App Router de Next.js en :3100
-        run: |
-          (setsid nohup npx next start -p 3100 > /tmp/next.log 2>&1 &)
-
-      - name: Esperar a que ambos servidores respondan
+      - name: Esperar a que el servidor responda
         run: |
           for intento in $(seq 1 30); do
-            if curl -sf -o /dev/null http://localhost:3000/ && curl -sf -o /dev/null http://localhost:3100/; then
-              echo "Ambos servidores responden (intento $intento)."
+            if curl -sf -o /dev/null http://localhost:3000/ && curl -sf -o /dev/null http://localhost:3000/demo; then
+              echo "Servidor Next.js activo (intento $intento)."
               exit 0
             fi
             sleep 2
           done
-          echo "::error::Los servidores no respondieron a tiempo"
-          cat /tmp/landing.log /tmp/next.log || true
+          echo "::error::El servidor Next.js no respondió a tiempo"
+          cat /tmp/next.log || true
           exit 1
 
-      - name: Ejecutar Lighthouse CI (assertions de CWV y accesibilidad)
+      - name: Ejecutar Lighthouse CI en / y /demo
         run: npx lhci autorun
 
       - name: Publicar reportes de Lighthouse

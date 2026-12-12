@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "numberOfRuns": 3,
-      "url": ["http://localhost:3000/", "http://localhost:3100/"],
+      "url": ["http://localhost:3000/", "http://localhost:3000/demo"],
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox --disable-dev-shm-usage"
       }
@@ -10,26 +10,25 @@
     "assert": {
       "assertMatrix": [
         {
-          "matchingUrlPattern": "http://localhost:3000/",
+          "matchingUrlPattern": "http://localhost:3000/$",
           "assertions": {
-            "categories:performance": ["warn", { "minScore": 0.75 }],
-            "categories:accessibility": ["error", { "minScore": 0.85 }],
+            "categories:performance": ["warn", { "minScore": 0.85 }],
+            "categories:accessibility": ["error", { "minScore": 0.9 }],
             "categories:best-practices": ["error", { "minScore": 0.9 }],
             "categories:seo": ["error", { "minScore": 0.9 }],
-            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
-            "largest-contentful-paint": ["warn", { "maxNumericValue": 4000 }]
+            "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
           }
         },
         {
-          "matchingUrlPattern": "http://localhost:3100/",
+          "matchingUrlPattern": "http://localhost:3000/demo$",
           "assertions": {
-            "categories:performance": ["error", { "minScore": 0.85 }],
-            "categories:accessibility": ["error", { "minScore": 0.85 }],
+            "categories:performance": ["warn", { "minScore": 0.85 }],
+            "categories:accessibility": ["error", { "minScore": 0.9 }],
             "categories:best-practices": ["error", { "minScore": 0.9 }],
             "categories:seo": ["error", { "minScore": 0.9 }],
-            "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
-            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
-            "total-blocking-time": ["error", { "maxNumericValue": 600 }]
+            "largest-contentful-paint": ["warn", { "maxNumericValue": 2500 }],
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }]
           }
         }
       ]

@@ -22,36 +22,15 @@ function obtenerEndpointCatalogo(): string {
 }
 
 /**
- * Consulta la API remota con paginación auditable en DevTools Network
- * y enriquece el catálogo de playas de estacionamiento de Lima Metropolitana.
+ * Filtra y pagina el catálogo maestro de Lima de forma síncrona (0 ms).
+ * Se usa como `placeholderData` en TanStack Query para eliminar latencia percibida
+ * al abrir `/demo` o cambiar filtros mientras llega la respuesta remota.
  */
-export async function getCocherasCatalogo({
+export function getCocherasLocales({
   pagina = 1,
   distrito = "Todos",
   busqueda = "",
-}: CatalogoFiltros = {}): Promise<CatalogoResponse> {
-  let postsRemotos: RemotePost[] = [];
-
-  try {
-    const endpoint = obtenerEndpointCatalogo();
-    const separador = endpoint.includes("?") ? "&" : "?";
-    const urlRemota = `${endpoint}${separador}_page=${pagina}&_limit=${REGISTROS_POR_PAGINA}`;
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 3000) : null;
-
-    const respuesta = await fetch(urlRemota, controller ? { signal: controller.signal } : undefined);
-    if (timeoutId) clearTimeout(timeoutId);
-
-    if (respuesta.ok) {
-      const payload: unknown = await respuesta.json();
-      if (Array.isArray(payload)) {
-        postsRemotos = payload as RemotePost[];
-      }
-    }
-  } catch {
-    // Modo resiliente offline: garantiza renderizado inmediato sin bloquear la UI
-  }
-
+}: CatalogoFiltros = {}): CatalogoResponse {
   let filtradas = [...CATALOGO_EXPANDIDO_LIMA];
 
   if (distrito && distrito !== "Todos") {
@@ -77,7 +56,58 @@ export async function getCocherasCatalogo({
   const inicio = (paginaAjustada - 1) * REGISTROS_POR_PAGINA;
   const corte = filtradas.slice(inicio, inicio + REGISTROS_POR_PAGINA);
 
-  const cocherasEnriquecidas: CocheraEnriquecida[] = corte.map((cochera, index) => {
+  const cocheras: CocheraEnriquecida[] = corte.map((cochera) => ({
+    ...cochera,
+    remotePostId: cochera.id,
+    remoteTitle: cochera.nombre,
+  }));
+
+  return {
+    cocheras,
+    totalPaginas,
+    paginaActual: paginaAjustada,
+    totalRegistros,
+    tieneSiguiente: paginaAjustada < totalPaginas,
+    tieneAnterior: paginaAjustada > 1,
+  };
+}
+
+/**
+ * Consulta la API remota con paginación auditable en DevTools Network
+ * y enriquece el catálogo de playas de estacionamiento de Lima Metropolitana.
+ */
+export async function getCocherasCatalogo({
+  pagina = 1,
+  distrito = "Todos",
+  busqueda = "",
+}: CatalogoFiltros = {}): Promise<CatalogoResponse> {
+  const base = getCocherasLocales({ pagina, distrito, busqueda });
+  let postsRemotos: RemotePost[] = [];
+
+  try {
+    const endpoint = obtenerEndpointCatalogo();
+    const separador = endpoint.includes("?") ? "&" : "?";
+    const urlRemota = `${endpoint}${separador}_page=${base.paginaActual}&_limit=${REGISTROS_POR_PAGINA}`;
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
+
+    const respuesta = await fetch(
+      urlRemota,
+      controller ? { signal: controller.signal } : undefined
+    );
+    if (timeoutId) clearTimeout(timeoutId);
+
+    if (respuesta.ok) {
+      const payload: unknown = await respuesta.json();
+      if (Array.isArray(payload)) {
+        postsRemotos = payload as RemotePost[];
+      }
+    }
+  } catch {
+    // Modo resiliente offline: mantiene renderizado inmediato sin bloquear la UI
+  }
+
+  const cocherasEnriquecidas: CocheraEnriquecida[] = base.cocheras.map((cochera, index) => {
     const postAsociado = postsRemotos[index];
     return {
       ...cochera,
@@ -87,12 +117,8 @@ export async function getCocherasCatalogo({
   });
 
   return {
+    ...base,
     cocheras: cocherasEnriquecidas,
-    totalPaginas,
-    paginaActual: paginaAjustada,
-    totalRegistros,
-    tieneSiguiente: paginaAjustada < totalPaginas,
-    tieneAnterior: paginaAjustada > 1,
   };
 }
 

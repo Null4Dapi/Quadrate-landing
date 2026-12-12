@@ -197,3 +197,26 @@
   display: block;
   border-radius: 28px;
 }
+
+/* Evita que la silueta empuje o recorte el canvas 3D dentro del flex de .caseta__figure */
+.caseta__figure {
+  min-height: 520px;
+}
+
+.caseta__phone-skeleton {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.caseta__phone-canvas {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.caseta__figure--3d-active .caseta__phone-canvas {
+  opacity: 1;
+}

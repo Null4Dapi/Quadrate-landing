@@ -107,6 +107,17 @@ export default function CasetaPhone3D({
     let desmontado = false;
     let primerFrameNotificado = false;
 
+    const redimensionar = () => {
+      if (desmontado) return;
+      const w = contenedor.clientWidth;
+      const h = contenedor.clientHeight;
+      if (w === 0 || h === 0) return;
+      camara.aspect = w / h;
+      camara.updateProjectionMatrix();
+      renderizador.setSize(w, h);
+      renderizador.render(escena, camara);
+    };
+
     const cambiarPaso = (indice: number) => {
       const ruta = PANTALLAS_CASETA_3D[indice] ?? PANTALLAS_CASETA_3D[0];
       const img = new window.Image();
@@ -115,7 +126,7 @@ export default function CasetaPhone3D({
         if (desmontado) return;
         ctx.drawImage(img, 0, 0, 1024, 2048);
         texturaPantalla.needsUpdate = true;
-        renderizador.render(escena, camara);
+        redimensionar();
         if (!primerFrameNotificado) {
           primerFrameNotificado = true;
           onReady?.();
@@ -131,20 +142,17 @@ export default function CasetaPhone3D({
     cambiarPasoRef.current = cambiarPaso;
     cambiarPaso(pasoActivo);
 
-    const redimensionar = () => {
-      const w = contenedor.clientWidth;
-      const h = contenedor.clientHeight;
-      if (w === 0 || h === 0) return;
-      camara.aspect = w / h;
-      camara.updateProjectionMatrix();
-      renderizador.setSize(w, h);
-      renderizador.render(escena, camara);
-    };
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => redimensionar());
+      resizeObserver.observe(contenedor);
+    }
     window.addEventListener("resize", redimensionar, { passive: true });
 
     return () => {
       desmontado = true;
       cambiarPasoRef.current = null;
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", redimensionar);
       texturaPantalla.dispose();
       renderizador.dispose();

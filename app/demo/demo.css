@@ -1,0 +1,20 @@
+@import "../../src/css/components/quadrate-live.css";
+@import "../../src/css/components/notificaciones-feed.css";
+@import "../../src/css/components/catalogo-remoto.css";
+
+/* Accesibilidad teclado: foco visible claro en controles interactivos del catálogo */
+.quadrate-live__card:focus-within {
+  box-shadow: 0 0 0 2px var(--color-accent-subtle, rgba(35, 18, 18, 0.16));
+}
+
+.quadrate-live__card-btn:focus-visible,
+.quadrate-live__btn-favorito:focus-visible,
+.catalogo-remoto__filtro-btn:focus-visible,
+.catalogo-remoto__btn-nav:focus-visible,
+.quadrate-live__simulador-pill:focus-visible,
+.quadrate-live__simulador-btn-reservar:focus-visible,
+.dev-console__btn:focus-visible,
+.dev-mode-trigger:focus-visible {
+  outline: 2px solid var(--color-text-primary, #231212);
+  outline-offset: 2px;
+}

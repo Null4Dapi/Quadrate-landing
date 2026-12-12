@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAppStore } from "../store/appStore";
+import { changeTheme } from "../store/syncChannel";
 
 const ENLACES_NAVEGACION = [
   { etiqueta: "Producto", enlace: "/#inicio" },
@@ -16,27 +18,23 @@ const ENLACES_NAVEGACION = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuAbierto, setMenuAbierto] = useState(false);
-  const [temaOscuro, setTemaOscuro] = useState(false);
+  const theme = useAppStore((state) => state.theme);
+  const setTheme = useAppStore((state) => state.setTheme);
 
   useEffect(() => {
-    const esOscuro = document.documentElement.getAttribute("data-theme") === "dark";
-    setTemaOscuro(esOscuro);
+    const esOscuroDOM = document.documentElement.getAttribute("data-theme") === "dark";
+    const temaActual = esOscuroDOM ? "dark" : "light";
+    if (temaActual !== theme) {
+      setTheme(temaActual);
+    }
+    // Sincronización inicial con el atributo inyectado antes de hidratar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const temaOscuro = theme === "dark";
+
   const alternarTema = () => {
-    const siguiente = !temaOscuro;
-    setTemaOscuro(siguiente);
-    const valor = siguiente ? "dark" : "light";
-    if (siguiente) {
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-    }
-    try {
-      localStorage.setItem("quadrate_theme", valor);
-    } catch {
-      // Almacenamiento local no disponible
-    }
+    changeTheme(temaOscuro ? "light" : "dark");
   };
 
   const enDemo = pathname === "/demo";
@@ -102,11 +100,20 @@ export function SiteHeader() {
             className="header__theme-pill"
             aria-label="Cambiar entre modo claro y oscuro"
             aria-pressed={temaOscuro}
-            title="Cambiar tema (claro / oscuro)"
+            title="Cambiar tema (sincronizado entre pestañas)"
             onClick={alternarTema}
           >
             <span className="header__theme-option header__theme-option--claro" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                width="14"
+                height="14"
+              >
                 <circle cx="12" cy="12" r="5" />
                 <line x1="12" y1="1" x2="12" y2="3" />
                 <line x1="12" y1="21" x2="12" y2="23" />
@@ -119,14 +126,27 @@ export function SiteHeader() {
               </svg>
             </span>
             <span className="header__theme-option header__theme-option--oscuro" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                width="14"
+                height="14"
+              >
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
               </svg>
             </span>
           </button>
 
           {enDemo ? (
-            <Link href="/" className="header__cta" aria-label="Volver a la página principal de Quadrate">
+            <Link
+              href="/"
+              className="header__cta"
+              aria-label="Volver a la página principal de Quadrate"
+            >
               Volver a la landing
             </Link>
           ) : (
